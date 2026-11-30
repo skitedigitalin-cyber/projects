@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { getHRDashboardStats, getHRWorkspace } = require('../controllers/hrDashboardController');
-const { getEmployees, createEmployee, updateEmployee, deleteEmployee } = require('../controllers/employeeController');
+const { getEmployees, createEmployee, updateEmployee, deleteEmployee, requireEmployeeManager } = require('../controllers/employeeController');
 const { getTodayStatus, checkIn, checkOut, startBreak, endBreak, getAllAttendance, getMyAttendanceRecords, deleteAttendance, bulkDeleteAttendance } = require('../controllers/attendanceController');
 const { getAllLeaves, updateLeaveStatus, applyLeave, getMyLeaves } = require('../controllers/leaveController');
 const { createTask, getAllTasks, getMyTasks, updateTaskStatus } = require('../controllers/taskController');
@@ -22,8 +22,8 @@ router.get('/dashboard', getHRDashboardStats);
 router.get('/workspace', getHRWorkspace);
 
 // Employee routes
-router.route('/employees').get(getEmployees).post(createEmployee);
-router.route('/employees/:id').put(updateEmployee).delete(deleteEmployee);
+router.route('/employees').get(getEmployees).post(requireEmployeeManager, createEmployee);
+router.route('/employees/:id').put(requireEmployeeManager, updateEmployee).delete(requireEmployeeManager, deleteEmployee);
 
 // Attendance routes
 router.get('/attendance', requireAdminForRobotriq, getAllAttendance);

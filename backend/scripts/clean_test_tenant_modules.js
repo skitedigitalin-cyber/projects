@@ -6,10 +6,11 @@ async function run() {
     const Tenant = require('../models/Tenant');
     const User = require('../models/User');
 
-    await Tenant.updateOne({ _id: '6af80382cd05a7684be1c190' }, { $pull: { activeModules: 'projects' } });
-    await User.updateOne({ email: 'sasi@gmail.com' }, { $pull: { activeModules: 'projects' } });
+    const tenantId = '6af80382cd05a7684be1c190';
+    await Tenant.updateOne({ _id: tenantId }, { $pull: { activeModules: 'projects' } });
+    await User.updateOne({ tenantId, email: 'sasi@gmail.com' }, { $pull: { activeModules: 'projects' } });
 
-    const tenant = await Tenant.findById('6af80382cd05a7684be1c190');
+    const tenant = await Tenant.findById(tenantId);
     console.log('Updated minepower activeModules:', tenant.activeModules);
     process.exit(0);
 }

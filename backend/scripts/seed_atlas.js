@@ -135,7 +135,7 @@ async function seed(targetUri) {
 
     // 2. Create CEO Account (Support both ceo@skite.com and ceo@skiteprime.com)
     for (let ceoEmail of ['ceo@skite.com', 'ceo@skiteprime.com']) {
-        let ceo = await User.findOne({ email: ceoEmail });
+        let ceo = await User.findOne({ tenantId: tenant._id, email: ceoEmail });
         if (!ceo) {
             ceo = new User({
                 tenantId: tenant._id,
@@ -155,7 +155,7 @@ async function seed(targetUri) {
     }
 
     // 3. Create Admin Account
-    let admin = await User.findOne({ email: 'admin@skite.com' });
+    let admin = await User.findOne({ tenantId: tenant._id, email: 'admin@skite.com' });
     if (!admin) {
         admin = new User({
             tenantId: tenant._id,
@@ -309,7 +309,7 @@ async function seed(targetUri) {
 
     for (let empData of employeeDefinitions) {
         // Ensure User account exists
-        let user = await User.findOne({ email: empData.email });
+        let user = await User.findOne({ tenantId: tenant._id, email: empData.email });
         if (!user) {
             user = new User({
                 tenantId: tenant._id,
@@ -321,7 +321,6 @@ async function seed(targetUri) {
             });
             await user.save();
         } else {
-            user.tenantId = tenant._id;
             user.role = empData.role;
             user.activeModules = empData.activeModules;
             await user.save();

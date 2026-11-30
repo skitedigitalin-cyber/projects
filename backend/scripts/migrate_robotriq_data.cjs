@@ -122,11 +122,10 @@ async function migrate() {
       isActive: true
     };
 
-    let user = await User.findOne({ email: email });
+    let user = await User.findOne({ tenantId: targetTenantId, email });
     if (!user) {
       user = await User.create(userDoc);
     } else {
-      user.tenantId = targetTenantId;
       user.name = fullName;
       user.role = mappedRole;
       await user.save();

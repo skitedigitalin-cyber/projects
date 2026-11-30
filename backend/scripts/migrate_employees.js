@@ -146,7 +146,7 @@ async function migrate() {
     const ifscCode = src.bankDetails?.ifscCode ? src.bankDetails.ifscCode.trim().toUpperCase() : '';
 
     // 1. Find or Create User
-    let user = await User.findOne({ email });
+    let user = await User.findOne({ tenantId: tenant._id, email });
     if (!user) {
       user = new User({
         tenantId: tenant._id,
@@ -168,7 +168,7 @@ async function migrate() {
     }
 
     // 2. Find or Create Employee Profile
-    let employee = await Employee.findOne({ email });
+    let employee = await Employee.findOne({ tenantId: tenant._id, email });
     if (!employee) {
       employee = new Employee({
         tenantId: tenant._id,

@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './PublicPages.css';
 
 export default function Login() {
     const { login, user, loading } = useAuth();
+    const [searchParams] = useSearchParams();
+    const [workspace, setWorkspace] = useState(() => searchParams.get('workspace') || '');
+    const [showWorkspace, setShowWorkspace] = useState(Boolean(workspace));
     const [role, setRole] = useState('Admin');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -22,7 +25,8 @@ export default function Login() {
         setError('');
         setSubmitting(true);
         try {
-            const result = await login(email, password, role);
+            const result = await login(email, password, role, workspace);
+            if (result.code === 'WORKSPACE_REQUIRED') setShowWorkspace(true);
             if (!result.success) setError(result.message || 'Sign-in failed.');
         } finally {
             setSubmitting(false);
@@ -70,6 +74,22 @@ export default function Login() {
                             <input id="login-email" type="email" autoComplete="username" required
                                 placeholder="name@company.com" value={email} onChange={event => setEmail(event.target.value)} />
                         </div>
+                        {showWorkspace ? (
+                            <div>
+                                <label htmlFor="login-workspace">Workspace</label>
+                                <input id="login-workspace" list="login-workspaces" autoCapitalize="none"
+                                    placeholder="Workspace code" value={workspace}
+                                    onChange={event => setWorkspace(event.target.value)} />
+                                <datalist id="login-workspaces">
+                                    <option value="skitedigital">Skite</option>
+                                    <option value="robotriq">Robotriq</option>
+                                </datalist>
+                            </div>
+                        ) : (
+                            <button type="button" className="public-text-link" onClick={() => setShowWorkspace(true)}>
+                                Choose workspace
+                            </button>
+                        )}
                         <div>
                             <label htmlFor="login-password">Password</label>
                             <input id="login-password" type="password" autoComplete="current-password" required

@@ -42,17 +42,17 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('selected-invoice-color');
     };
 
-    const login = async (email, password, role) => {
+    const login = async (email, password, role, workspace) => {
         try {
             clearTenantStorage();
-            const res = await axios.post('http://localhost:5000/api/auth/login', { email, password, role });
+            const res = await axios.post('http://localhost:5000/api/auth/login', { email, password, role, workspace });
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
             setUser(res.data.user);
             axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
             return { success: true };
         } catch (error) {
-            return { success: false, message: error.response?.data?.message || 'Login failed' };
+            return { success: false, code: error.response?.data?.code, message: error.response?.data?.message || 'Login failed' };
         }
     };
 

@@ -10,7 +10,8 @@ async function seedData() {
         console.log('MongoDB connected for seeding...');
 
         // Check if admin user already exists
-        const existingUser = await User.findOne({ email: 'admin@acme.com' });
+        const existingTenant = await Tenant.findOne({ subDomain: 'acme' });
+        const existingUser = existingTenant && await User.findOne({ tenantId: existingTenant._id, email: 'admin@acme.com' });
         if (existingUser) {
             console.log('Admin user already exists. Skipping seed.');
             console.log('-----------------------------------');
@@ -22,7 +23,7 @@ async function seedData() {
         }
 
         // Create a Tenant (only if no admin exists)
-        const tenant = new Tenant({
+        const tenant = existingTenant || new Tenant({
             companyName: 'Acme Corp',
             subDomain: 'acme'
         });

@@ -553,7 +553,7 @@ export default function Settings() {
                         {activeTab === 'company' && <section className="workspace-settings-card">
                             <header><h2>Company profile</h2></header>
                             <dl className="workspace-settings-profile">
-                                {[['Name', companyDetails.name || user?.companyName], ['Email', companyDetails.email], ['Phone', companyDetails.phone], ['Address', companyDetails.address], ['GSTIN', companyDetails.gstNumber]].map(([label, value]) => (
+                                {[['Name', companyDetails.name || user?.companyName], ['Sign-in workspace', user?.workspace], ['Email', companyDetails.email], ['Phone', companyDetails.phone], ['Address', companyDetails.address], ['GSTIN', companyDetails.gstNumber]].map(([label, value]) => (
                                     <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>
                                 ))}
                             </dl>

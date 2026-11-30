@@ -2,7 +2,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Tenant = require('../models/Tenant');
 const User = require('../models/User');
-const Employee = require('../models/Employee');
+const mongoose = require('mongoose');
+const skiteTenantId = '6af2c94a9d29730751ed2d01';
 const { cloudinary } = require('../utils/cloudinary');
 
 // Register a new Client/Tenant and their Admin User
@@ -11,13 +12,6 @@ exports.registerClient = async (req, res) => {
         const { companyName, subDomain, adminName, adminEmail, adminPassword, plan = 'Free Trial', paymentId } = req.body;
 
         const normalizedEmail = adminEmail.trim().toLowerCase();
-        // Check if user or employee email already exists across the system
-        const existingEmail = await User.findOne({ email: normalizedEmail });
-        const existingEmployee = await Employee.findOne({ email: normalizedEmail });
-        if (existingEmail || existingEmployee) {
-            return res.status(400).json({ message: 'An account or employee with this email already exists' });
-        }
-
         // Enforce payment for paid subscription plans
         if (plan !== 'Free Trial' && (!paymentId || paymentId.trim() === '')) {
             return res.status(402).json({ 
@@ -63,7 +57,6 @@ exports.registerClient = async (req, res) => {
             lastPaymentId: paymentId || undefined,
             activeModules: ['dashboard', 'sales', 'finance', 'hr', 'calendar']
         });
-        await tenant.save();
 
         // Hash password
         const salt = await bcrypt.genSalt(10);
@@ -73,12 +66,15 @@ exports.registerClient = async (req, res) => {
         const adminUser = new User({
             tenantId: tenant._id,
             name: adminName,
-            email: adminEmail.trim().toLowerCase(),
+            email: normalizedEmail,
             password: hashedPassword,
             role: 'Admin',
             activeModules: ['dashboard', 'sales', 'finance', 'hr', 'calendar']
         });
-        await adminUser.save();
+        await mongoose.connection.transaction(async session => {
+            await tenant.save({ session });
+            await adminUser.save({ session });
+        });
 
         // Generate JWT Token for immediate login
         const token = jwt.sign(
@@ -87,7 +83,7 @@ exports.registerClient = async (req, res) => {
             { expiresIn: '1d' }
         );
 
-        const isSkiteTenant = tenant._id.toString() === '6af2c94a9d29730751ed2d01';
+        const isSkiteTenant = tenant._id.toString() === skiteTenantId;
 
         res.status(201).json({
             message: 'Registration successful! Welcome to Skite Prime.',
@@ -99,6 +95,7 @@ exports.registerClient = async (req, res) => {
                 role: adminUser.role,
                 tenantId: tenant._id,
                 companyName: tenant.companyName,
+                workspace: tenant.subDomain,
                 isSkiteTenant,
                 activeModules: tenant.activeModules,
                 theme: 'default',
@@ -108,6 +105,7 @@ exports.registerClient = async (req, res) => {
             }
         });
     } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ message: 'The workspace or login already exists' });
         console.error('registerClient error:', error);
         res.status(500).json({ message: 'Server error during registration', error: error.message });
     }
@@ -116,20 +114,37 @@ exports.registerClient = async (req, res) => {
 // Login user
 exports.login = async (req, res) => {
     try {
-        let { email, password, role } = req.body;
-        email = email.trim().toLowerCase();
-
-        // Find user (with graceful fallback for CEO domain variants)
-        let user = await User.findOne({ email });
-        if (!user && (email === 'ceo@skite.com' || email === 'ceo@skiteprime.com')) {
-            const altEmail = email === 'ceo@skite.com' ? 'ceo@skiteprime.com' : 'ceo@skite.com';
-            user = await User.findOne({ email: altEmail });
+        const { email, password, workspace } = req.body;
+        if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' ||
+            (workspace !== undefined && typeof workspace !== 'string')) {
+            return res.status(400).json({ message: 'Enter a valid email and password' });
         }
-        if (!user) return res.status(404).json({ message: 'Invalid credentials (User not found)' });
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const workspaceKey = workspace?.trim().toLowerCase();
+        const filter = { email: normalizedEmail };
+        if (workspaceKey) {
+            const tenant = await Tenant.findOne({ subDomain: workspaceKey }).select('_id');
+            if (!tenant) return res.status(401).json({ message: 'Invalid email, password, or workspace' });
+            filter.tenantId = tenant._id;
+        }
+
+        let matches = await User.find(filter).limit(2);
+        const ceoAliases = ['ceo@skite.com', 'ceo@skiteprime.com'];
+        if (!matches.length && ceoAliases.includes(normalizedEmail)) {
+            matches = await User.find({
+                ...filter, email: ceoAliases.find(alias => alias !== normalizedEmail), role: 'CEO'
+            }).limit(2);
+        }
+        if (matches.length > 1) {
+            return res.status(409).json({ code: 'WORKSPACE_REQUIRED', message: 'Enter your workspace to sign in with this email' });
+        }
+        const [user] = matches;
+        if (!user) return res.status(401).json({ message: 'Invalid email, password, or workspace' });
 
         // Check password
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(400).json({ message: 'Invalid credentials (Password mismatch)' });
+        if (!isMatch) return res.status(401).json({ message: 'Invalid email, password, or workspace' });
 
         if (!user.isActive) return res.status(403).json({ message: 'Your account is inactive' });
 
@@ -153,7 +168,7 @@ exports.login = async (req, res) => {
             { expiresIn: '1d' }
         );
 
-        const isSkiteTenant = user.tenantId?.toString() === '6af2c94a9d29730751ed2d01';
+        const isSkiteTenant = user.tenantId?.toString() === skiteTenantId;
 
         res.json({
             token,
@@ -164,6 +179,7 @@ exports.login = async (req, res) => {
                 role: user.role,
                 tenantId: user.tenantId,
                 companyName: tenant?.companyName || '',
+                workspace: tenant?.subDomain,
                 isSkiteTenant,
                 activeModules,
                 theme: user.theme || 'default'
@@ -192,7 +208,7 @@ exports.getMe = async (req, res) => {
         
         const tenant = await Tenant.findById(user.tenantId);
         
-        const isSkiteTenant = user.tenantId?.toString() === '6af2c94a9d29730751ed2d01';
+        const isSkiteTenant = user.tenantId?.toString() === skiteTenantId;
 
         res.json({
             id: user._id,
@@ -201,6 +217,7 @@ exports.getMe = async (req, res) => {
             role: user.role,
             tenantId: user.tenantId,
             companyName: tenant?.companyName || '',
+            workspace: tenant?.subDomain,
             isSkiteTenant,
             activeModules,
             theme: (user.theme && user.theme !== 'default') ? user.theme : (isSkiteTenant ? 'skite-orange' : 'default'),

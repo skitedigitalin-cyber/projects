@@ -123,7 +123,7 @@ async function seedRoleEmployees() {
             const normalizedEmail = item.email.toLowerCase().trim();
 
             // Find or create User
-            let user = await User.findOne({ email: normalizedEmail });
+            let user = await User.findOne({ tenantId, email: normalizedEmail });
             if (!user) {
                 user = new User({
                     tenantId,

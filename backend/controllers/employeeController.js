@@ -2,11 +2,43 @@ const Employee = require('../models/Employee');
 const User = require('../models/User');
 const Tenant = require('../models/Tenant');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
+
+const privilegedRoles = ['Admin', 'CEO'];
+const employeeFields = [
+    'employeeId', 'firstName', 'lastName', 'phone', 'dob', 'photo', 'department', 'designation',
+    'role', 'shift', 'workLocation', 'employmentType', 'dateOfJoining', 'salaryBasic',
+    'perDaySalary', 'panNumber', 'aadharNumber', 'bankName', 'accountNumber', 'ifscCode', 'status'
+];
+
+exports.requireEmployeeManager = async (req, res, next) => {
+    const { userId, tenantId } = req.user;
+    const manager = await User.findOne({ _id: userId, tenantId, isActive: { $ne: false } })
+        .select('role activeModules');
+    if (!manager || (!privilegedRoles.includes(manager.role) && !manager.activeModules.includes('hr'))) {
+        return res.status(403).json({ message: 'HR access required' });
+    }
+    req.employeeManager = manager;
+    next();
+};
+
+function canManageRole(manager, role) {
+    if (role === 'CEO') return manager.role === 'CEO';
+    return role !== 'Admin' || privilegedRoles.includes(manager.role);
+}
+
+function employeeWriteError(res, error) {
+    if (error.code === 11000) {
+        const message = error.keyPattern?.employeeId ? 'Employee ID already exists' : 'User or employee with this email already exists';
+        return res.status(409).json({ message });
+    }
+    return res.status(500).json({ message: 'Server Error', error: error.message });
+}
 
 exports.getEmployees = async (req, res) => {
     try {
         const employees = await Employee.find({ tenantId: req.user.tenantId })
-            .populate('userId', 'email role activeModules isActive')
+            .populate({ path: 'userId', match: { tenantId: req.user.tenantId }, select: 'email role activeModules isActive' })
             .sort({ createdAt: -1 });
         res.json(employees);
     } catch (error) {
@@ -31,6 +63,10 @@ exports.createEmployee = async (req, res) => {
         const resolvedLastName = lastName !== undefined ? lastName : (fullName ? fullName.trim().split(' ').slice(1).join(' ') : '');
         const resolvedFullName = fullName || `${resolvedFirstName} ${resolvedLastName}`.trim();
         const resolvedRole = role || empRole || 'Employee';
+        if (resolvedRole === 'CEO' || !canManageRole(req.employeeManager, resolvedRole)) {
+            return res.status(403).json({ message: 'You cannot assign this role' });
+        }
+        const { tenantId } = req.user;
         const resolvedPerDaySalary = Number(perDaySalary) || Number(salary) || 0;
         const resolvedDateOfJoining = dateOfJoining || joiningDate || new Date();
         const resolvedAccNumber = accountNumber || accNumber || '';
@@ -49,8 +85,8 @@ exports.createEmployee = async (req, res) => {
 
         const normalizedEmail = (email || `${resolvedEmpId.toLowerCase().replace(/[^a-z0-9]/g, '')}@robotriq.com`).trim().toLowerCase();
         // Check if user or employee email already exists
-        let userExists = await User.findOne({ email: normalizedEmail });
-        let empExistsByEmail = await Employee.findOne({ email: normalizedEmail });
+        const userExists = await User.exists({ tenantId, email: normalizedEmail });
+        const empExistsByEmail = await Employee.exists({ tenantId, email: normalizedEmail });
         if (userExists || empExistsByEmail) return res.status(400).json({ message: 'User or employee with this email already exists' });
 
         // Check if Employee ID exists
@@ -70,7 +106,6 @@ exports.createEmployee = async (req, res) => {
             role: resolvedRole,
             activeModules: activeModules || []
         });
-        await user.save();
 
         // Create Employee profile
         const employee = new Employee({
@@ -97,84 +132,101 @@ exports.createEmployee = async (req, res) => {
             ifscCode: ifscCode ? ifscCode.trim().toUpperCase() : '',
             status: 'Active'
         });
-        await employee.save();
+        await mongoose.connection.transaction(async session => {
+            await user.save({ session });
+            await employee.save({ session });
+        });
 
         res.status(201).json(employee);
     } catch (error) {
-        res.status(500).json({ message: 'Server Error', error: error.message });
+        return employeeWriteError(res, error);
     }
 };
 
 exports.updateEmployee = async (req, res) => {
     try {
-        const employee = await Employee.findOne({ _id: req.params.id, tenantId: req.user.tenantId });
-        if (!employee) return res.status(404).json({ message: 'Employee not found' });
-
-        Object.assign(employee, req.body);
-        if (req.body.status) {
-            employee.status = req.body.status;
-        }
-        if (req.body.panNumber !== undefined) employee.panNumber = (req.body.panNumber || '').trim().toUpperCase();
-        if (req.body.aadharNumber !== undefined) employee.aadharNumber = (req.body.aadharNumber || '').trim();
-        if (req.body.bankName !== undefined) employee.bankName = (req.body.bankName || '').trim();
-        if (req.body.accountNumber !== undefined) employee.accountNumber = (req.body.accountNumber || '').trim();
-        if (req.body.ifscCode !== undefined) employee.ifscCode = (req.body.ifscCode || '').trim().toUpperCase();
-        await employee.save();
-
-        // Update User account (Name, Role, activeModules, Password, isActive)
-        const user = await User.findById(employee.userId);
-        if (user) {
-            if (req.body.status) {
-                user.isActive = req.body.status === 'Active';
-            }
-            if (req.body.firstName || req.body.lastName) {
-                user.name = `${employee.firstName} ${employee.lastName || ''}`.trim();
-            }
-            if (req.body.role) {
-                user.role = req.body.role;
-            }
-            if (req.body.activeModules !== undefined) {
-                user.activeModules = req.body.activeModules;
-            }
-            if (req.body.password && req.body.password.trim() !== '') {
-                const salt = await bcrypt.genSalt(10);
-                user.password = await bcrypt.hash(req.body.password, salt);
-            }
-            await user.save();
+        const { tenantId } = req.user;
+        const { id } = req.params;
+        const { email, role, activeModules, password } = req.body;
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (email !== undefined && !normalizedEmail) {
+            return res.status(400).json({ message: 'Enter a valid login email' });
         }
 
-        res.json(employee);
+        const result = await mongoose.connection.transaction(async session => {
+            const employee = await Employee.findOne({ _id: id, tenantId }).session(session);
+            if (!employee) return { status: 404, message: 'Employee not found' };
+            const user = employee.userId && await User.findOne({ _id: employee.userId, tenantId }).session(session);
+            if (!canManageRole(req.employeeManager, user?.role || employee.role) ||
+                (role && (role === 'CEO' && user?.role !== 'CEO' || !canManageRole(req.employeeManager, role)))) {
+                return { status: 403, message: 'You cannot manage this role' };
+            }
+
+            for (const field of employeeFields) {
+                if (req.body[field] !== undefined) employee[field] = req.body[field];
+            }
+            if (normalizedEmail) {
+                const existingEmployee = await Employee.exists({
+                    tenantId, email: normalizedEmail, _id: { $ne: employee._id }
+                }).session(session);
+                const loginFilter = { tenantId, email: normalizedEmail };
+                if (user) loginFilter._id = { $ne: user._id };
+                const existingUser = await User.exists(loginFilter).session(session);
+                if (existingEmployee || existingUser) {
+                    return { status: 409, message: 'User or employee with this email already exists' };
+                }
+                employee.email = normalizedEmail;
+                if (user) user.email = normalizedEmail;
+            }
+
+            if (user) {
+                if (req.body.status) user.isActive = employee.status === 'Active';
+                if (req.body.firstName || req.body.lastName) {
+                    user.name = [employee.firstName, employee.lastName].filter(Boolean).join(' ');
+                }
+                if (role) user.role = role;
+                if (activeModules !== undefined) user.activeModules = activeModules;
+                if (password?.trim()) user.password = await bcrypt.hash(password, 10);
+                await user.save({ session });
+            }
+            await employee.save({ session });
+            return { employee };
+        });
+
+        if (result.status) return res.status(result.status).json({ message: result.message });
+        return res.json(result.employee);
     } catch (error) {
-        res.status(500).json({ message: 'Server Error', error: error.message });
+        return employeeWriteError(res, error);
     }
 };
 
 exports.deleteEmployee = async (req, res) => {
     try {
-        const employee = await Employee.findOne({ _id: req.params.id, tenantId: req.user.tenantId });
-        if (!employee) return res.status(404).json({ message: 'Employee not found' });
-        
-        // If permanent deletion requested (?permanent=true)
-        if (req.query.permanent === 'true') {
-            if (employee.userId) {
-                await User.findByIdAndDelete(employee.userId);
+        const { tenantId } = req.user;
+        const result = await mongoose.connection.transaction(async session => {
+            const employee = await Employee.findOne({ _id: req.params.id, tenantId }).session(session);
+            if (!employee) return { status: 404, message: 'Employee not found' };
+            const user = employee.userId && await User.findOne({ _id: employee.userId, tenantId }).session(session);
+            if (!canManageRole(req.employeeManager, user?.role || employee.role)) {
+                return { status: 403, message: 'You cannot manage this role' };
             }
-            await Employee.findByIdAndDelete(employee._id);
-            return res.json({ message: 'Employee permanently deleted from database' });
-        }
 
-        // Otherwise Deactivate (Block) User account to keep audit trail
-        const user = await User.findById(employee.userId);
-        if (user) {
-            user.isActive = false;
-            await user.save();
-        }
+            if (req.query.permanent === 'true') {
+                if (user) await user.deleteOne({ session });
+                await employee.deleteOne({ session });
+                return { status: 200, message: 'Employee permanently deleted from database' };
+            }
 
-        employee.status = 'Inactive';
-        await employee.save();
-
-        res.json({ message: 'Employee marked as inactive (Deactivated)' });
+            if (user) {
+                user.isActive = false;
+                await user.save({ session });
+            }
+            employee.status = 'Inactive';
+            await employee.save({ session });
+            return { status: 200, message: 'Employee marked as inactive (Deactivated)' };
+        });
+        return res.status(result.status).json({ message: result.message });
     } catch (error) {
-        res.status(500).json({ message: 'Server Error', error: error.message });
+        return employeeWriteError(res, error);
     }
 };

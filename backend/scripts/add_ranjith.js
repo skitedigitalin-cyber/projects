@@ -10,7 +10,7 @@ async function addRanjith() {
   console.log('Connected to target DB');
 
   let tenant = await Tenant.findOne({ companyName: 'Skite Digital Agency' });
-  if (!tenant) tenant = await Tenant.findOne({});
+  if (!tenant) throw new Error('Skite Digital Agency workspace not found');
 
   const email = 'ranjithkumar120817@gmail.com';
   const rawName = 'Ranjith kumar';
@@ -20,7 +20,7 @@ async function addRanjith() {
   const passwordHash = '$2b$10$w0DHuMm1i2MhI0O4pS1XaeebeJEsAEvX.p9jpdrPwCgEwiopHFym6';
 
   // 1. User Account
-  let user = await User.findOne({ email });
+  let user = await User.findOne({ tenantId: tenant._id, email });
   if (!user) {
     user = new User({
       tenantId: tenant._id,
@@ -43,7 +43,7 @@ async function addRanjith() {
   }
 
   // 2. Employee Profile
-  let employee = await Employee.findOne({ email });
+  let employee = await Employee.findOne({ tenantId: tenant._id, email });
   if (!employee) {
     employee = new Employee({
       tenantId: tenant._id,

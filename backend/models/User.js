@@ -13,7 +13,8 @@ const userSchema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
-        unique: true
+        trim: true,
+        lowercase: true
     },
     password: {
         type: String,
@@ -40,5 +41,7 @@ const userSchema = new mongoose.Schema({
         default: Date.now
     }
 });
+
+userSchema.index({ email: 1, tenantId: 1 }, { unique: true });
 
 module.exports = mongoose.model('User', userSchema);

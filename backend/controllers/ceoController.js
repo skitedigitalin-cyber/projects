@@ -1,5 +1,6 @@
 const Tenant = require('../models/Tenant');
 const User = require('../models/User');
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 // Get all clients (Tenants) and their Admin User
@@ -24,9 +25,6 @@ exports.createClient = async (req, res) => {
     try {
         const { companyName, subDomain, adminName, adminEmail, adminPassword, activeModules, trialDays } = req.body;
 
-        const existingEmail = await User.findOne({ email: adminEmail });
-        if (existingEmail) return res.status(400).json({ message: 'Email already exists' });
-
         const existingSubDomain = await Tenant.findOne({ subDomain });
         if (existingSubDomain) return res.status(400).json({ message: 'Subdomain already taken' });
 
@@ -39,7 +37,6 @@ exports.createClient = async (req, res) => {
             status: 'trial',
             validUntil: new Date(Date.now() + days * 24 * 60 * 60 * 1000)
         });
-        await tenant.save();
 
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(adminPassword, salt);
@@ -51,10 +48,14 @@ exports.createClient = async (req, res) => {
             password: hashedPassword,
             role: 'Admin'
         });
-        await adminUser.save();
+        await mongoose.connection.transaction(async session => {
+            await tenant.save({ session });
+            await adminUser.save({ session });
+        });
 
         res.status(201).json({ message: 'Client created successfully. 1-Day Free Trial started.', tenant });
     } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ message: 'The workspace or login already exists' });
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
 };

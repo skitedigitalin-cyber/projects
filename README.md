@@ -67,3 +67,12 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Workspace email rollout
+
+A login email can be reused across workspaces once the database migration is applied. The shared login accepts an optional workspace code. Skite uses `skitedigital` and Robotriq uses `robotriq`. Use `/login?workspace=robotriq` or `/login?workspace=skitedigital` to open sign-in with the workspace already selected. Admins can find their workspace code in Settings under the company profile.
+
+1. Run `node backend/scripts/migrate_workspace_emails.js` for a read-only preflight against the intended `MONGO_URI`.
+2. Deploy the updated backend and frontend to all instances. Confirm existing employee, admin, and CEO sign-in. Employee writes and workspace creation use MongoDB transactions and require a replica set or sharded cluster.
+3. Run `node backend/scripts/migrate_workspace_emails.js --apply` with the intended `MONGO_URI`. It creates the workspace-level unique indexes before dropping the old global user email index.
+4. Check sign-in and onboarding with the same email in two test workspaces. Once duplicate emails exist, keep a workspace-aware backend during rollback.
