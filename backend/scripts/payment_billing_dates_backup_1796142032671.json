@@ -1,0 +1,831 @@
+{
+  "createdAt": "2026-12-01T16:20:32.671Z",
+  "purpose": "Pre-migration backup for migrate_payment_billing_dates.js",
+  "invoices": [
+    {
+      "_id": "6af45a08db3db6ed76bce835",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N17",
+      "customerId": "6af45a08db3db6ed76bce7ef",
+      "invoiceDate": "2026-03-02T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 4,
+          "rate": 1750,
+          "amount": 7000
+        }
+      ],
+      "subtotal": 7000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 7000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-03-05T07:22:18.450Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-05-16T11:17:21.632Z",
+      "paidAmount": 7000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce839",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/040",
+      "customerId": "6af45a08db3db6ed76bce7f0",
+      "invoiceDate": "2026-03-27T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "UX/UI DESIGN",
+          "quantity": 1,
+          "rate": 10000,
+          "amount": 10000
+        },
+        {
+          "itemName": "WEB DEVELOPMENT",
+          "quantity": 1,
+          "rate": 10000,
+          "amount": 10000
+        }
+      ],
+      "subtotal": 20000,
+      "discount": 0,
+      "taxGstAmount": 3600,
+      "grandTotal": 23600,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-03-27T04:50:46.563Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-09-19T14:33:55.180Z",
+      "paidAmount": 23600,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce83b",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N21",
+      "customerId": "6af45a08db3db6ed76bce7ef",
+      "invoiceDate": "2026-04-01T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 4,
+          "rate": 1750,
+          "amount": 7000
+        }
+      ],
+      "subtotal": 7000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 7000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-04-01T05:58:43.259Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-05-16T11:17:33.042Z",
+      "paidAmount": 7000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce83c",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N22",
+      "customerId": "6af45a08db3db6ed76bce7f2",
+      "invoiceDate": "2026-04-01T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 18,
+          "rate": 1000,
+          "amount": 18000
+        }
+      ],
+      "subtotal": 18000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 18000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-04-01T06:05:33.710Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:57:20.380Z",
+      "paidAmount": 18000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce842",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/003",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-04-07T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 10,
+          "rate": 1000,
+          "amount": 10000
+        }
+      ],
+      "subtotal": 10000,
+      "discount": 0,
+      "taxGstAmount": 1800,
+      "grandTotal": 11800,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-04-07T13:42:33.354Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-06-09T08:07:22.296Z",
+      "paidAmount": 11800,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce848",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N28",
+      "customerId": "6af45a08db3db6ed76bce7f2",
+      "invoiceDate": "2026-05-01T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 20,
+          "rate": 1000,
+          "amount": 20000
+        }
+      ],
+      "subtotal": 20000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 20000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-05-01T11:07:12.880Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:57:10.544Z",
+      "paidAmount": 20000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce84a",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/008",
+      "customerId": "6af45a08db3db6ed76bce7ea",
+      "invoiceDate": "2026-05-01T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "WEBSITE SEO",
+          "quantity": 1,
+          "rate": 12300,
+          "amount": 12300
+        },
+        {
+          "itemName": "LINKEDIN (PERSONAL BRANDING)",
+          "quantity": 1,
+          "rate": 7000,
+          "amount": 7000
+        }
+      ],
+      "subtotal": 19300,
+      "discount": 0,
+      "taxGstAmount": 3474,
+      "grandTotal": 22774,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-05-01T11:11:40.965Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-06-02T00:00:00.000Z",
+      "paidAmount": 22774,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce84b",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/009",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-05-01T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 8,
+          "rate": 1000,
+          "amount": 8000
+        },
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 13000,
+      "discount": 0,
+      "taxGstAmount": 2340,
+      "grandTotal": 15340,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-05-01T11:12:54.595Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-06-09T08:07:39.540Z",
+      "paidAmount": 15340,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce84e",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N30",
+      "customerId": "6af45a08db3db6ed76bce7f7",
+      "invoiceDate": "2026-05-08T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "VIDEO SHOOT",
+          "quantity": 4,
+          "rate": 1000,
+          "amount": 4000
+        },
+        {
+          "itemName": "VIDEO EDITING",
+          "quantity": 4,
+          "rate": 1000,
+          "amount": 4000
+        }
+      ],
+      "subtotal": 8000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 8000,
+      "paymentStatus": "Partial",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-05-08T06:16:51.989Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-06-09T08:08:14.075Z",
+      "paidAmount": 5000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce850",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N31",
+      "customerId": "6af45a08db3db6ed76bce7ef",
+      "invoiceDate": "2026-06-03T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 4,
+          "rate": 1750,
+          "amount": 7000
+        },
+        {
+          "itemName": "META ADS",
+          "quantity": 1,
+          "rate": 1650,
+          "amount": 1650
+        }
+      ],
+      "subtotal": 8650,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 8650,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-06-03T07:13:20.042Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:55:04.011Z",
+      "paidAmount": 8650,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce852",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N32",
+      "customerId": "6af45a08db3db6ed76bce7f2",
+      "invoiceDate": "2026-06-05T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 20,
+          "rate": 1000,
+          "amount": 20000
+        },
+        {
+          "itemName": "SOCIAL MEDIA MANAGEMENT",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 25000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 25000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-06-05T06:37:08.306Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:55:34.537Z",
+      "paidAmount": 25000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce854",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N33",
+      "customerId": "6af45a08db3db6ed76bce7f7",
+      "invoiceDate": "2026-06-08T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "VIDEO SHOOT",
+          "quantity": 5,
+          "rate": 1000,
+          "amount": 5000
+        },
+        {
+          "itemName": "VIDEO EDITING",
+          "quantity": 5,
+          "rate": 500,
+          "amount": 2500
+        },
+        {
+          "itemName": "CONTENT WRITING",
+          "quantity": 5,
+          "rate": 500,
+          "amount": 2500
+        }
+      ],
+      "subtotal": 10000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 10000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-06-08T06:23:30.057Z",
+      "updatedAt": "2026-11-30T06:53:27.851Z",
+      "lastPaymentDate": "2026-11-30T00:00:00.000Z",
+      "paidAmount": 10000,
+      "taxRate": 0,
+      "__v": 1,
+      "payments": [
+        {
+          "amount": 5000,
+          "paymentDate": "2026-11-30T00:00:00.000Z",
+          "paymentMode": "Bank Transfer",
+          "notes": "",
+          "_id": "6b0d1d67a65e9e905d191646"
+        }
+      ]
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce855",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/014",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-06-08T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 8,
+          "rate": 1000,
+          "amount": 8000
+        },
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 13000,
+      "discount": 0,
+      "taxGstAmount": 2340,
+      "grandTotal": 15340,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-06-08T06:24:27.235Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:56:20.772Z",
+      "paidAmount": 15340,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce856",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/015",
+      "customerId": "6af45a08db3db6ed76bce7ea",
+      "invoiceDate": "2026-06-18T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "WEBSITE SEO",
+          "quantity": 1,
+          "rate": 12300,
+          "amount": 12300
+        },
+        {
+          "itemName": "LINKEDIN (PERSONAL BRANDING)",
+          "quantity": 1,
+          "rate": 7000,
+          "amount": 7000
+        }
+      ],
+      "subtotal": 19300,
+      "discount": 0,
+      "taxGstAmount": 3474,
+      "grandTotal": 22774,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-06-18T13:18:41.075Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-07-02T06:56:44.258Z",
+      "paidAmount": 22774,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce859",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/018",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-07-07T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 3,
+          "rate": 1000,
+          "amount": 3000
+        },
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 8000,
+      "discount": 0,
+      "taxGstAmount": 1440,
+      "grandTotal": 9440,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-07-07T14:30:27.484Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-08-31T13:34:14.876Z",
+      "paidAmount": 9440,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce85a",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/019",
+      "customerId": "6af45a08db3db6ed76bce7ea",
+      "invoiceDate": "2026-07-07T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "WEBSITE SEO",
+          "quantity": 1,
+          "rate": 12300,
+          "amount": 12300
+        }
+      ],
+      "subtotal": 12300,
+      "discount": 0,
+      "taxGstAmount": 2214,
+      "grandTotal": 14514,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-07-07T14:31:26.688Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-08-05T00:00:00.000Z",
+      "paidAmount": 14514,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce85b",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N34",
+      "customerId": "6af45a08db3db6ed76bce7ef",
+      "invoiceDate": "2026-07-07T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 4,
+          "rate": 1750,
+          "amount": 7000
+        }
+      ],
+      "subtotal": 7000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 7000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-07-07T14:31:42.955Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-08-31T13:33:56.744Z",
+      "paidAmount": 7000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce85d",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/020",
+      "customerId": "6af45a08db3db6ed76bce7fa",
+      "invoiceDate": "2026-07-17T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "VIDEO SHOOT",
+          "quantity": 1,
+          "rate": 2500,
+          "amount": 2500
+        },
+        {
+          "itemName": "VIDEO SHOOT",
+          "quantity": 1,
+          "rate": 2000,
+          "amount": 2000
+        }
+      ],
+      "subtotal": 4500,
+      "discount": 0,
+      "taxGstAmount": 810,
+      "grandTotal": 5310,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-07-17T08:36:56.847Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-08-31T13:35:26.866Z",
+      "paidAmount": 5310,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce862",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/023",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-08-03T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 5000,
+      "discount": 0,
+      "taxGstAmount": 900,
+      "grandTotal": 5900,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-08-03T05:17:23.811Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-09-19T14:32:32.871Z",
+      "paidAmount": 5900,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce86a",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/032",
+      "customerId": "6af45a08db3db6ed76bce7ed",
+      "invoiceDate": "2026-09-03T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "ONLINE CONTENT VIDEOS",
+          "quantity": 6,
+          "rate": 1000,
+          "amount": 6000
+        },
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 5000,
+          "amount": 5000
+        }
+      ],
+      "subtotal": 11000,
+      "discount": 0,
+      "taxGstAmount": 1980,
+      "grandTotal": 12980,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-09-01T07:27:57.386Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-10-30T13:36:07.082Z",
+      "paidAmount": 12980,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce86e",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/034",
+      "customerId": "6af45a08db3db6ed76bce7f0",
+      "invoiceDate": "2026-09-03T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 12000,
+          "amount": 12000
+        }
+      ],
+      "subtotal": 12000,
+      "discount": 0,
+      "taxGstAmount": 2160,
+      "grandTotal": 14160,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-09-01T07:38:19.580Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-10-12T00:00:00.000Z",
+      "paidAmount": 14160,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce870",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/25-26/N41",
+      "customerId": "6af45a08db3db6ed76bce7ff",
+      "invoiceDate": "2026-09-03T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "SEO",
+          "quantity": 1,
+          "rate": 10000,
+          "amount": 10000
+        }
+      ],
+      "subtotal": 10000,
+      "discount": 0,
+      "taxGstAmount": 0,
+      "grandTotal": 10000,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-09-03T05:41:02.241Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-10-28T04:27:37.365Z",
+      "paidAmount": 10000,
+      "taxRate": 0
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce871",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/030",
+      "customerId": "6af45a08db3db6ed76bce7f8",
+      "invoiceDate": "2026-08-26T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "VIDEO SHOOT",
+          "quantity": 3,
+          "rate": 1500,
+          "amount": 4500
+        },
+        {
+          "itemName": "VIDEO EDITING",
+          "quantity": 3,
+          "rate": 1000,
+          "amount": 3000
+        },
+        {
+          "itemName": "MODEL SHOOT",
+          "quantity": 3,
+          "rate": 1750,
+          "amount": 5250
+        }
+      ],
+      "subtotal": 12750,
+      "discount": 0,
+      "taxGstAmount": 2295,
+      "grandTotal": 15045,
+      "paymentStatus": "Paid",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-09-07T07:57:16.735Z",
+      "updatedAt": "2026-11-11T12:05:28.618Z",
+      "lastPaymentDate": "2026-09-12T11:14:10.826Z",
+      "paidAmount": 15045,
+      "taxRate": 9
+    },
+    {
+      "_id": "6af45a08db3db6ed76bce880",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "invoiceNumber": "SKT/26-27/046",
+      "customerId": "6af45a08db3db6ed76bce7fc",
+      "invoiceDate": "2026-11-10T00:00:00.000Z",
+      "dueDate": null,
+      "items": [
+        {
+          "itemName": "META ADS",
+          "quantity": 30,
+          "rate": 500,
+          "amount": 15000
+        }
+      ],
+      "subtotal": 15000,
+      "discount": 0,
+      "taxGstAmount": 2700,
+      "grandTotal": 17700,
+      "paymentStatus": "Partial",
+      "notes": "",
+      "termsAndConditions": "1. 50% advance payment required to start the project.\n2. Final balance on project completion before live handover.\n3. Preview will be deployed on staging URL for approval before production release.",
+      "createdAt": "2026-11-10T12:03:04.067Z",
+      "updatedAt": "2026-12-01T15:11:33.651Z",
+      "lastPaymentDate": "2026-12-01T00:00:00.000Z",
+      "paidAmount": 8000,
+      "taxRate": 9,
+      "__v": 2,
+      "payments": [
+        {
+          "amount": 3000,
+          "paymentDate": "2026-11-13T00:00:00.000Z",
+          "paymentMode": "Bank Transfer",
+          "notes": "",
+          "_id": "6afceb58cd05a7684be1efe7"
+        },
+        {
+          "amount": 5000,
+          "paymentDate": "2026-12-01T00:00:00.000Z",
+          "paymentMode": "Bank Transfer",
+          "notes": "",
+          "_id": "6b0ee3a531dbae307354d6a2"
+        }
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "_id": "6b0d1d67a65e9e905d191647",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "paymentType": "Inward",
+      "customerId": "6af45a08db3db6ed76bce7f7",
+      "invoiceId": "6af45a08db3db6ed76bce854",
+      "category": "Customer Payment",
+      "amount": 5000,
+      "paymentDate": "2026-11-30T00:00:00.000Z",
+      "paymentMode": "Bank Transfer",
+      "notes": "Payment for Invoice SKT/25-26/N33",
+      "createdAt": "2026-11-30T06:53:27.833Z",
+      "updatedAt": "2026-11-30T06:53:27.833Z",
+      "paymentId": "PAY-6B0D1D67A65E9E905D191647",
+      "receiptNumber": "RCP-2026-6B0D1D67A65E9E905D191647",
+      "__v": 0
+    },
+    {
+      "_id": "6b0ee3a531dbae307354d6a3",
+      "tenantId": "6af2c94a9d29730751ed2d01",
+      "paymentType": "Inward",
+      "customerId": "6af45a08db3db6ed76bce7fc",
+      "invoiceId": "6af45a08db3db6ed76bce880",
+      "category": "Customer Payment",
+      "amount": 5000,
+      "paymentDate": "2026-12-01T00:00:00.000Z",
+      "paymentMode": "Bank Transfer",
+      "notes": "Payment for Invoice SKT/26-27/046",
+      "createdAt": "2026-12-01T15:11:33.623Z",
+      "updatedAt": "2026-12-01T15:11:33.623Z",
+      "paymentId": "PAY-6B0EE3A531DBAE307354D6A3",
+      "receiptNumber": "RCP-2026-6B0EE3A531DBAE307354D6A3",
+      "__v": 0
+    }
+  ]
+}

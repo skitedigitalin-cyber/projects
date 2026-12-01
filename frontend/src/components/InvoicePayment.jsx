@@ -5,6 +5,18 @@ import { invoicePaymentRows } from '../utils/accountSummary';
 import './FinanceLedger.css';
 import './AccountsAnalysis.css';
 
+// Credit payments to the last day of the invoice's billing month (capped at today)
+function billingMonthEnd(invoice) {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const raw = invoice?.invoiceDate || invoice?.date || invoice?.createdAt;
+    const invoiceDate = raw ? new Date(raw) : null;
+    if (!invoiceDate || isNaN(invoiceDate.getTime())) return today;
+    const monthEnd = new Date(invoiceDate.getFullYear(), invoiceDate.getMonth() + 1, 0);
+    const formatted = `${monthEnd.getFullYear()}-${String(monthEnd.getMonth() + 1).padStart(2, '0')}-${String(monthEnd.getDate()).padStart(2, '0')}`;
+    return formatted > today ? today : formatted;
+}
+
 export default function InvoicePayment({ onBack, initialInvoice = null }) {
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -25,7 +37,7 @@ export default function InvoicePayment({ onBack, initialInvoice = null }) {
     const [paymentAmount, setPaymentAmount] = useState(() => initialInvoice
         ? String(Math.max(0, Number(initialInvoice.grandTotal || 0) - Number(initialInvoice.paidAmount || 0)))
         : '');
-    const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0]);
+    const [paymentDate, setPaymentDate] = useState(() => initialInvoice ? billingMonthEnd(initialInvoice) : new Date().toISOString().split('T')[0]);
     const [paymentMode, setPaymentMode] = useState('Bank Transfer');
     const [paymentNotes, setPaymentNotes] = useState('');
     const [submittingPayment, setSubmittingPayment] = useState(false);
@@ -82,7 +94,7 @@ export default function InvoicePayment({ onBack, initialInvoice = null }) {
         const currentPaid = invoice.paidAmount || 0;
         const balance = Math.max(0, invoice.grandTotal - currentPaid);
         setPaymentAmount(balance.toString());
-        setPaymentDate(new Date().toISOString().split('T')[0]);
+        setPaymentDate(billingMonthEnd(invoice));
         setPaymentMode('Bank Transfer');
         setPaymentNotes('');
         setIsModalOpen(true);
