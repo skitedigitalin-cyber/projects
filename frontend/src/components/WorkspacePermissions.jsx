@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
-const modules = [['sales', 'Sales'], ['finance', 'Finance'], ['hr', 'HR'], ['calendar', 'Calendar'], ['projects', 'Team']];
+const modules = [['sales', 'Sales'], ['finance', 'Finance'], ['accounts', 'Accounts'], ['hr', 'HR'], ['calendar', 'Calendar'], ['projects', 'Team']];
 const endpoint = 'http://localhost:5000/api/auth/workspace-access';
 const headers = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
 

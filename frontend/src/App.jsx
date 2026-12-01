@@ -109,7 +109,7 @@ function App() {
             <Route path="/sales/lead/add" element={<ProtectedRoute requiredModule="sales"><LeadForm /></ProtectedRoute>} />
             <Route path="/sales/lead/edit/:id" element={<ProtectedRoute requiredModule="sales"><LeadForm /></ProtectedRoute>} />
             <Route path="/finance" element={<ProtectedRoute requiredModule="finance"><Finance /></ProtectedRoute>} />
-            <Route path="/accounts" element={<ProtectedRoute requiredModule="finance"><Accounts /></ProtectedRoute>} />
+            <Route path="/accounts" element={<ProtectedRoute requiredModule="accounts"><Accounts /></ProtectedRoute>} />
             <Route path="/robotriq/my-expenses" element={<ProtectedRoute employeeOnly workspaceBrand="robotriq">
               <RobotriqLedger self />
             </ProtectedRoute>} />

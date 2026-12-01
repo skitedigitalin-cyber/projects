@@ -3,7 +3,7 @@ const Tenant = require('../models/Tenant');
 const User = require('../models/User');
 
 const managerRoles = ['Admin', 'CEO'];
-const editableModules = new Set(['sales', 'finance', 'hr', 'calendar', 'projects']);
+const editableModules = new Set(['sales', 'finance', 'accounts', 'hr', 'calendar', 'projects']);
 
 const canManage = ({ tenantId, userId, role }) => managerRoles.includes(role) &&
     User.exists({ _id: userId, tenantId, role: { $in: managerRoles }, isActive: { $ne: false } });

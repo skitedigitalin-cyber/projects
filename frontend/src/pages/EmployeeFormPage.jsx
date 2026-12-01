@@ -14,6 +14,7 @@ const AVAILABLE_MODULES = [
     { id: 'dashboard', name: 'Sales & Overview Dashboard', desc: 'KPI metrics, revenue velocity, deal feeds', icon: <LayoutDashboard size={20} className="text-indigo-600" /> },
     { id: 'calendar', name: 'Workspace Calendar', desc: 'Manage meetings, notes, company events', icon: <CalendarDays size={20} className="text-emerald-600" /> },
     { id: 'finance', name: 'Finance & Invoicing', desc: 'Invoices, purchases, payments and profit analysis', icon: <FileText size={20} className="text-amber-600" /> },
+    { id: 'accounts', name: 'Accounts', desc: 'Payments, income & expense ledger, profit and client analysis', icon: <Landmark size={20} className="text-teal-600" /> },
     { id: 'hr', name: 'Attendance & HR Management', desc: 'Staff directory, time tracking, leaves, assign tasks', icon: <CalendarClock size={20} className="text-purple-600" /> },
     { id: 'projects', name: 'Projects & Tasks', desc: 'Client project delivery, boards, and milestones', icon: <FolderKanban size={20} className="text-cyan-600" /> },
 ];

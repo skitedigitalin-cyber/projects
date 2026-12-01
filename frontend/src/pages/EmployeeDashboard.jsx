@@ -700,28 +700,28 @@ export default function EmployeeDashboard() {
                                     </Link>
                                 )}
                                 {user.activeModules.includes('finance') && (
-                                    <>
-                                        <Link
-                                            to="/finance"
-                                            className="w-full flex items-center justify-between px-3 py-2 text-sm rounded-[4px] text-[#3f3f3f] hover:bg-amber-50 hover:text-amber-700 transition-colors group"
-                                        >
-                                            <div className="flex items-center">
-                                                <FileText size={18} strokeWidth={1.5} className="mr-3 text-amber-600" />
-                                                <span className="font-medium">Finance</span>
-                                            </div>
-                                            <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 text-amber-500" />
-                                        </Link>
-                                        <Link
-                                            to="/accounts"
-                                            className="w-full flex items-center justify-between px-3 py-2 text-sm rounded-[4px] text-[#3f3f3f] hover:bg-orange-50 hover:text-orange-700 transition-colors group"
-                                        >
-                                            <div className="flex items-center">
-                                                <Landmark size={18} strokeWidth={1.5} className="mr-3 text-[#3f3f3f]" />
-                                                <span className="font-medium">Accounts</span>
-                                            </div>
-                                            <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 text-orange-500" />
-                                        </Link>
-                                    </>
+                                    <Link
+                                        to="/finance"
+                                        className="w-full flex items-center justify-between px-3 py-2 text-sm rounded-[4px] text-[#3f3f3f] hover:bg-amber-50 hover:text-amber-700 transition-colors group"
+                                    >
+                                        <div className="flex items-center">
+                                            <FileText size={18} strokeWidth={1.5} className="mr-3 text-amber-600" />
+                                            <span className="font-medium">Finance</span>
+                                        </div>
+                                        <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 text-amber-500" />
+                                    </Link>
+                                )}
+                                {user.activeModules.includes('accounts') && (
+                                    <Link
+                                        to="/accounts"
+                                        className="w-full flex items-center justify-between px-3 py-2 text-sm rounded-[4px] text-[#3f3f3f] hover:bg-orange-50 hover:text-orange-700 transition-colors group"
+                                    >
+                                        <div className="flex items-center">
+                                            <Landmark size={18} strokeWidth={1.5} className="mr-3 text-[#3f3f3f]" />
+                                            <span className="font-medium">Accounts</span>
+                                        </div>
+                                        <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 text-orange-500" />
+                                    </Link>
                                 )}
                                 {user.activeModules.includes('hr') && (
                                     <Link

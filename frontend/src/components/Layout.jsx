@@ -81,7 +81,7 @@ export default function Layout({ children, noPadding = false, workspace = false,
         navItems = allNavItems.filter(item => {
             if (item.id === 'projects') return isSkite && userModules.includes('projects');
             if (item.id === 'students') return isRobotriq || userModules.includes('students');
-            return userModules.includes(item.id) || (userModules.includes('finance') && item.id === 'accounts');
+            return userModules.includes(item.id);
         });
         
         // Add link back to Employee Portal for convenience
