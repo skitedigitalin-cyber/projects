@@ -40,6 +40,8 @@ router.post('/upload', auth, upload.single('paymentScreenshot'), async (req, res
 router.get('/config/:sourceName', auth, leadController.getConfig);
 router.put('/config/:sourceName', auth, leadController.saveConfig);
 
+router.use('/history', auth, require('./leadHistoryRoutes'));
+
 // Lead Routes
 router.get('/dashboard-stats', auth, leadController.getDashboardStats);
 router.route('/sales-target').get(auth, salesTargets.getSalesTarget).put(auth, salesTargets.updateSalesTarget);

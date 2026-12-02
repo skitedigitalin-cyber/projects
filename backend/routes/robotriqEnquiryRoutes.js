@@ -1,4 +1,5 @@
 const express = require('express');
+const { changes } = require('../utils/leadHistory');
 const Customer = require('../models/RobotriqCustomer');
 const User = require('../models/User');
 const Bom = require('../models/RobotriqBom');
@@ -157,7 +158,7 @@ function enquiryRouter(Model, prefix, direct) {
         for (let attempt = 0; attempt < 3; attempt++) {
             try {
                 const enquiryId = await nextNumber(Model, 'enquiryId', prefix, direct ? 'direct-enquiries' : 'mine-power-enquiries', null);
-                return res.status(201).json(await Model.create({ ...values, tenantId, enquiryId }));
+                return res.status(201).json(await Model.create({ ...values, tenantId, enquiryId, pipelineHistory: changes({}, values, ['status']) }));
             } catch (error) {
                 if (error.code !== 11000 || attempt === 2) throw error;
             }
@@ -181,7 +182,7 @@ function enquiryRouter(Model, prefix, direct) {
             return res.status(409).json({ message: 'Payment amounts are locked for completed accounts.' });
         }
         const updated = await Model.findOneAndUpdate({ ...filter, updatedAt: existing.updatedAt ?? { $exists: false } },
-            { $set: values }, { new: true, runValidators: true });
+            { $set: values, $push: { pipelineHistory: { $each: changes(existing, values, ['status']) } } }, { new: true, runValidators: true });
         if (!updated) return res.status(409).json({ message: 'This enquiry changed. Reload it before editing.' });
         res.json(updated);
     });

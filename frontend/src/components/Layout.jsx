@@ -5,7 +5,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
     LayoutDashboard, Users, UserRound, Briefcase, FileText, CalendarClock, 
     LogOut, FolderKanban, Settings, CalendarDays, PanelLeftClose, PanelLeftOpen, Landmark, GraduationCap,
-    Search, Bell
+    Search, Bell, History
 } from 'lucide-react';
 import './WorkspaceLayout.css';
 
@@ -124,7 +124,7 @@ export default function Layout({ children, noPadding = false, workspace = false,
                                 <button type="button" onClick={toggleSidebar}> {isCollapsed ? 'Show' : 'Hide'} main navigation</button>
                             </div>
                         </details>}
-                        {!compactTools && <details>
+                        <details>
                             <summary className="skite-workspace-notice" aria-label={`Follow-ups (${pendingCount} pending)`}>
                                 <Bell size={18} />
                                 {pendingCount > 0 && <span aria-hidden="true" />}
@@ -133,7 +133,8 @@ export default function Layout({ children, noPadding = false, workspace = false,
                                 <strong>{pendingCount} pending follow-ups</strong>
                                 {navItems.some(item => item.id === 'sales') && <Link to="/sales">Open Sales &amp; Leads</Link>}
                             </div>
-                        </details>}
+                        </details>
+                        {user?.role === 'Admin' && (isSkite || isRobotriq) && <Link to="/lead-history" className="skite-history-link" aria-label="Lead history" title="Lead history"><History size={18} /></Link>}
                         <details>
                             <summary className="skite-workspace-avatar" aria-label="Account menu">{initials || <UserRound size={18} />}</summary>
                             <div className="skite-workspace-menu">

@@ -227,3 +227,6 @@
 @media (prefers-reduced-motion: reduce) {
     .skite-workspace-nav a { transition: none; }
 }
+
+.skite-history-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #e6e6e3; border-radius: 50%; color: #555; background: #fff; }
+.skite-history-link:hover, .skite-history-link:focus-visible { color: #e65c30; border-color: #e65c30; }

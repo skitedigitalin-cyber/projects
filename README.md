@@ -76,3 +76,11 @@ A login email can be reused across workspaces once the database migration is app
 2. Deploy the updated backend and frontend to all instances. Confirm existing employee, admin, and CEO sign-in. Employee writes and workspace creation use MongoDB transactions and require a replica set or sharded cluster.
 3. Run `node backend/scripts/migrate_workspace_emails.js --apply` with the intended `MONGO_URI`. It creates the workspace-level unique indexes before dropping the old global user email index.
 4. Check sign-in and onboarding with the same email in two test workspaces. Once duplicate emails exist, keep a workspace-aware backend during rollback.
+
+## Admin lead history
+
+Skite and Robotriq admins can use the History icon beside the follow-up bell in the navbar. Search for a lead, then select it to view its details, creation timestamp and recorded pipeline transitions in IST. Robotriq also includes training leads, sales enquiries and direct enquiries. Access is checked against the active admin account and every query stays within that workspace.
+
+New stage and call-status changes are appended on the server when the lead is saved. Existing creation timestamps, conversion timestamps and dated call records are displayed when available; earlier unrecorded transitions cannot be reconstructed. No database migration is required.
+
+Run the focused checks with `node --test backend/scripts/leadHistory.test.js` and the frontend build with `npm run build` from `frontend`.

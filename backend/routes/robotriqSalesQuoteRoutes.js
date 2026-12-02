@@ -1,4 +1,5 @@
 const express = require('express');
+const { changes } = require('../utils/leadHistory');
 const mongoose = require('mongoose');
 const Quote = require('../models/RobotriqSalesQuote');
 const Item = require('../models/RobotriqItem');
@@ -82,8 +83,10 @@ router.post('/', sales, async (req, res) => {
             saved = await mongoose.connection.transaction(async session => {
                 if (!await validReferences(quote, session)) return null;
                 const quotationNo = await nextNumber(session);
+                const previous = await SalesLead.findOne({ _id: quote.lead, tenantId }).select('status').session(session).lean();
+                if (!previous) return null;
                 const updated = await SalesLead.updateOne({ _id: quote.lead, tenantId },
-                    { $set: { status: 'Quotation Created' } }, { session });
+                    { $set: { status: 'Quotation Created' }, $push: { pipelineHistory: { $each: changes(previous, { status: 'Quotation Created' }, ['status']) } } }, { session });
                 if (!updated.matchedCount) return null;
                 const [created] = await Quote.create([{ ...quote, tenantId, quotationNo,
                     customData: { ...quote.customData, quotationNo } }], { session });

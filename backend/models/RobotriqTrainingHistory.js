@@ -13,6 +13,8 @@ const trainingLeadSchema = new mongoose.Schema({
     archivedAt: Date
 }, { timestamps: true, strict: false });
 
+require('../utils/leadHistory').historySchema(trainingLeadSchema);
+
 const reminderSchema = new mongoose.Schema({
     tenantId,
     leadId: { type: mongoose.Schema.Types.ObjectId, required: true },

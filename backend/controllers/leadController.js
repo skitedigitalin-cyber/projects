@@ -2,6 +2,7 @@ const Lead = require('../models/Lead');
 const Invoice = require('../models/Invoice');
 const Tenant = require('../models/Tenant');
 const User = require('../models/User');
+const { changes, stageFields } = require('../utils/leadHistory');
 
 // Get overview stats for main dashboard
 const summarizeCollections = require('../utils/dashboardCollections');
@@ -208,6 +209,9 @@ exports.createLead = async (req, res) => {
             convertedAt: req.body.leadStatus === 'Converted' ? new Date() : null
         });
 
+        newLead.createdAt = new Date();
+        newLead.callHistory = [];
+        newLead.pipelineHistory = changes({}, newLead.toObject(), stageFields, newLead.createdAt);
         const savedLead = await newLead.save();
         res.status(201).json(savedLead);
     } catch (error) {
@@ -225,6 +229,11 @@ exports.updateLead = async (req, res) => {
         const updates = { ...req.body };
         delete updates.tenantId;
         delete updates.convertedAt;
+        delete updates.createdAt;
+        delete updates.pipelineHistory;
+        delete updates.callHistory;
+        // History and database operators are server-owned.
+        for (const key of Object.keys(updates)) if (key.startsWith('$') || key.includes('.')) delete updates[key];
 
         // Sequential Callback Guard: Cannot jump ahead to higher callbacks without completing earlier ones
         if (typeof updates.callStatus === 'string') {
@@ -282,7 +291,7 @@ exports.updateLead = async (req, res) => {
         const callHistoryEntry = typeof updates.callStatus === 'string'
             ? { status: updates.callStatus, date: new Date() } : null;
 
-        if (updates.leadStatus === undefined) {
+        if (!stageFields.some(field => Object.hasOwn(updates, field))) {
             const lead = await Lead.findOneAndUpdate(filter, { $set: updates }, { new: true });
             if (!lead) return res.status(404).json({ message: 'Lead not found' });
             return res.json(lead);
@@ -290,13 +299,15 @@ exports.updateLead = async (req, res) => {
 
         // Apply a stage change only against the state it was calculated from.
         for (let attempt = 0; attempt < 3; attempt++) {
-            const current = await Lead.findOne(filter).select('leadStatus').lean();
+            const current = await Lead.findOne(filter).select(stageFields.join(' ')).lean();
             if (!current) return res.status(404).json({ message: 'Lead not found' });
+            const events = changes(current, updates, stageFields);
+            const push = { ...(events.length && { pipelineHistory: { $each: events } }), ...(callHistoryEntry && { callHistory: callHistoryEntry }) };
             const lead = await Lead.findOneAndUpdate(
-                { ...filter, leadStatus: current.leadStatus ?? null },
+                { ...filter, ...Object.fromEntries(stageFields.map(field => [field, current[field] ?? null])) },
                 {
-                    $set: { ...updates, ...conversionChange(current.leadStatus, updates.leadStatus) },
-                    ...(callHistoryEntry && { $push: { callHistory: callHistoryEntry } })
+                    $set: { ...updates, ...(updates.leadStatus !== undefined ? conversionChange(current.leadStatus, updates.leadStatus) : {}) },
+                    ...(Object.keys(push).length && { $push: push })
                 },
                 { new: true }
             );

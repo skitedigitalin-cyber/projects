@@ -25,6 +25,7 @@ function enquirySchema(collection) {
         accountCompletedDate: Date,
         priority: { type: String, enum: ['Low', 'Medium', 'High'], default: 'Medium' }
     }, { collection, timestamps: true });
+    require('../utils/leadHistory').historySchema(schema);
     schema.index({ tenantId: 1, enquiryId: 1 }, { unique: true });
     return schema;
 }

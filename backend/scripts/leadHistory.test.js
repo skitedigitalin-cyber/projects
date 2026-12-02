@@ -1,0 +1,125 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const Lead = require('../models/Lead');
+const User = require('../models/User');
+const { TrainingLead } = require('../models/RobotriqTrainingHistory');
+const { SalesLead, DirectEnquiry } = require('../models/RobotriqEnquiry');
+const { changes, stageFields } = require('../utils/leadHistory');
+const { updateLead } = require('../controllers/leadController');
+const skite = '6af2c94a9d29730751ed2d01';
+const robotriq = '6afd35731172da4b0de9a48e';
+const id = '111111111111111111111111';
+
+ test('history records only real changes with the server timestamp', () => {
+    const at = new Date('2026-12-02T09:10:11Z');
+    assert.deepEqual(changes({ leadStatus: 'New' }, { leadStatus: 'New', notes: 'changed' }, stageFields, at), []);
+    assert.deepEqual(changes({ leadStatus: 'New' }, { leadStatus: 'Qualified' }, stageFields, at),
+        [{ field: 'leadStatus', from: 'New', to: 'Qualified', at }]);
+    for (const Model of [Lead, TrainingLead, SalesLead, DirectEnquiry]) {
+        assert.equal(Model.schema.path('pipelineHistory').options.select, false);
+        const row = new Model({ pipelineHistory: [{ field: 'status', to: 'New', at }] });
+        assert.equal(row.toJSON().pipelineHistory, undefined);
+    }
+});
+
+ test('stage updates append history atomically and ignore forged history and timestamps', async t => {
+    t.mock.method(Lead, 'findOne', () => ({ select: () => ({ lean: async () => ({ leadStatus: 'New', callStatus: 'Lead' }) }) }));
+    let written;
+    t.mock.method(Lead, 'findOneAndUpdate', async (filter, update) => { written = { filter, update }; return { _id: id }; });
+    const res = { status(code) { this.code = code; return this; }, json(data) { this.data = data; return this; } };
+    await updateLead({ params: { id }, user: { tenantId: skite, role: 'Sales' }, body: {
+        leadStatus: 'Qualified', callHistory: [{ status: 'fake' }], pipelineHistory: [{ to: 'fake' }], createdAt: '2000-01-01',
+        'pipelineHistory.0.to': 'fake', tenantId: robotriq
+    } }, res);
+    assert.equal(res.code, undefined);
+    assert.equal(written.filter.tenantId, skite);
+    assert.equal(written.filter.leadStatus, 'New');
+    assert.equal(written.update.$set.pipelineHistory, undefined);
+    assert.equal(written.update.$set.createdAt, undefined);
+    assert.equal(written.update.$set.callHistory, undefined);
+    assert.equal(written.update.$set['pipelineHistory.0.to'], undefined);
+    assert.equal(written.update.$push.pipelineHistory.$each[0].to, 'Qualified');
+    assert.ok(written.update.$push.pipelineHistory.$each[0].at instanceof Date);
+    await updateLead({ params: { id }, user: { tenantId: skite }, body: { callStatus: 'Not Attend' } }, res);
+    assert.equal(written.update.$push.pipelineHistory.$each[0].field, 'callStatus');
+    assert.equal(written.update.$push.pipelineHistory.$each[0].from, 'Lead');
+    await updateLead({ params: { id }, user: { tenantId: skite }, body: { leadStatus: 'New' } }, res);
+    assert.equal(written.update.$push, undefined);
+});
+
+ test('history API enforces active admins, tenant isolation, pagination and literal search', async t => {
+    let active = true;
+    t.mock.method(User, 'exists', async filter => {
+        assert.equal(filter.role, 'Admin'); assert.equal(filter.isActive, true); return active;
+    });
+    const app = express();
+    app.use('/api/leads/history', require('../middleware/authMiddleware'), require('../routes/leadHistoryRoutes'));
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+    const base = 'http://127.0.0.1:' + server.address().port + '/api/leads/history';
+    async function request(path = '', role = 'Admin', tenantId = skite, token = true) {
+        return fetch(base + path, { headers: token ? { Authorization: 'Bearer ' + jwt.sign({ userId: id, role, tenantId }, process.env.JWT_SECRET || 'skite_secret_key') } : {} });
+    }
+    assert.equal((await request('', 'Admin', skite, false)).status, 401);
+    for (const role of ['Employee', 'Sales', 'CEO']) assert.equal((await request('', role)).status, 403);
+    assert.equal((await request('', 'Admin', id)).status, 403);
+    active = false; assert.equal((await request()).status, 403); active = true;
+    assert.equal((await request('?kind=training')).status, 400);
+    assert.equal((await request('?kind=constructor')).status, 400);
+    assert.equal((await request('?page=-1')).status, 400);
+    for (const [kind, Model] of [['leads', Lead], ['training', TrainingLead], ['sales', SalesLead], ['enquiries', DirectEnquiry]]) {
+        t.mock.method(Model, 'findOne', scope => {
+            assert.equal(scope.tenantId, robotriq); assert.equal(scope._id, id);
+            return { select(fields) { assert.equal(fields, '+pipelineHistory'); return { lean: async () => null }; } };
+        });
+        assert.equal((await request('/' + id + '?kind=' + kind, 'Admin', robotriq)).status, 404);
+    }
+    let filter;
+    t.mock.method(Lead, 'find', scope => {
+        filter = scope;
+        return { select: () => ({ sort: () => ({ skip: count => {
+            assert.equal(count, 30); return { limit: count => { assert.equal(count, 30); return { lean: async () => [] }; } };
+        } }) }) };
+    });
+    t.mock.method(Lead, 'countDocuments', async () => 35);
+    const response = await request('?page=2&q=' + encodeURIComponent('A.*(test)'));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).pages, 2);
+    assert.equal(filter.tenantId, skite);
+    const pattern = new RegExp(filter.$or[0].customerName.$regex, 'i');
+    assert.ok(pattern.test('A.*(test)'));
+    assert.ok(!pattern.test('Aanythingtest'));
+});
+
+ test('Robotriq training status changes append once and cannot accept client history', async t => {
+    t.mock.method(User, 'findOne', () => ({ select: () => ({ lean: async () => ({ role: 'Admin' }) }) }));
+    t.mock.method(TrainingLead, 'findOne', scope => {
+        assert.equal(scope.tenantId, robotriq);
+        return { select: () => ({ lean: async () => ({ callStatus: 'Pending', updatedAt: new Date('2026-12-01') }) }) };
+    });
+    let update;
+    t.mock.method(TrainingLead, 'updateOne', async (scope, values) => {
+        assert.equal(scope.tenantId, robotriq); assert.equal(scope._id, id); update = values; return { matchedCount: 1 };
+    });
+    const app = express(); app.use(express.json());
+    app.use('/training', require('../routes/robotriqTrainingLeadRoutes'));
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+    const token = jwt.sign({ tenantId: robotriq, userId: id, role: 'Admin' }, process.env.JWT_SECRET || 'skite_secret_key');
+    async function change(callStatus) {
+        return fetch('http://127.0.0.1:' + server.address().port + '/training/' + id, { method: 'PATCH',
+            headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ callStatus, pipelineHistory: [{ to: 'forged' }] }) });
+    }
+    assert.equal((await change('Attend 1')).status, 204);
+    assert.equal(update.$set.pipelineHistory, undefined);
+    assert.equal(update.$push.pipelineHistory.$each.length, 1);
+    assert.equal(update.$push.pipelineHistory.$each[0].from, 'Pending');
+    assert.equal(update.$inc.attendCount, 1);
+    assert.equal((await change('Pending')).status, 204);
+    assert.equal(update.$push, undefined);
+});

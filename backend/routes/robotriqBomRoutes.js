@@ -1,4 +1,5 @@
 const express = require('express');
+const { changes } = require('../utils/leadHistory');
 const mongoose = require('mongoose');
 const Bom = require('../models/RobotriqBom');
 const Item = require('../models/RobotriqItem');
@@ -55,8 +56,10 @@ router.post('/', sales, async (req, res) => {
     if (!bom) return res.status(400).json({ message: 'Choose a lead and enter valid item quantities and prices.' });
     const saved = await mongoose.connection.transaction(async session => {
         if (!await validReferences(bom, session)) return null;
+        const previous = await SalesLead.findOne({ _id: bom.lead, tenantId }).select('status').session(session).lean();
+        if (!previous) return null;
         const updated = await SalesLead.updateOne({ _id: bom.lead, tenantId },
-            { $set: { status: 'BOM created' } }, { session });
+            { $set: { status: 'BOM created' }, $push: { pipelineHistory: { $each: changes(previous, { status: 'BOM created' }, ['status']) } } }, { session });
         if (!updated.matchedCount) return null;
         const [created] = await Bom.create([{ ...bom, tenantId }], { session });
         return created;

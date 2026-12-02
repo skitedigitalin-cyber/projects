@@ -1,4 +1,5 @@
 const express = require('express');
+const { changes, trainingFields } = require('../utils/leadHistory');
 const mongoose = require('mongoose');
 const { TrainingLead, Reminder } = require('../models/RobotriqTrainingHistory');
 const protect = require('../middleware/authMiddleware');
@@ -67,7 +68,8 @@ router.post('/', async (req, res) => {
         return res.status(400).json({ message: 'Enter the required lead details and choose courses for the training level.' });
     }
     const row = await TrainingLead.create({ source: 'Meta Leads', callStatus: 'Pending', priority: 'Medium',
-        followUpAction: 'Pending', dealClosed: 'No', ...values, tenantId });
+        followUpAction: 'Pending', dealClosed: 'No', ...values, tenantId,
+        pipelineHistory: changes({}, { callStatus: 'Pending', followUpAction: 'Pending', dealClosed: 'No', ...values }, trainingFields) });
     res.status(201).json({ _id: row._id });
 });
 
@@ -75,7 +77,7 @@ router.patch('/:id', async (req, res) => {
     const values = readValues(req.body || {});
     if (!values) return res.status(400).json({ message: 'Enter valid lead details.' });
     const scope = { ...active, _id: req.params.id };
-    const previous = await TrainingLead.findOne(scope).select('updatedAt callStatus course level remainder2Date remainder2Task').lean();
+    const previous = await TrainingLead.findOne(scope).select('updatedAt callStatus followUpStatus followUpAction dealClosed course level remainder2Date remainder2Task').lean();
     if (!previous) return res.sendStatus(404);
     if (('course' in values || 'level' in values) && !validCourses(values, previous)) {
         return res.status(400).json({ message: 'Choose courses for the training level.' });
@@ -84,7 +86,9 @@ router.patch('/:id', async (req, res) => {
     const counters = { 'not attend': 'notAttendCount', attend: 'attendCount', callback: 'callbackCount' };
     const count = counters[Object.keys(counters).find(prefix => status.startsWith(prefix))];
     const filter = { ...scope, updatedAt: previous.updatedAt ?? null };
-    const update = { $set: values, ...(count && { $inc: { [count]: 1 } }) };
+    const events = changes(previous, values, trainingFields);
+    const update = { $set: values, ...(count && { $inc: { [count]: 1 } }),
+        ...(events.length && { $push: { pipelineHistory: { $each: events } } }) };
     const planChanged = ['remainder2Date', 'remainder2Task'].some(field => field in values && values[field] !== previous[field]);
     let saved;
     if (planChanged) {
@@ -130,14 +134,15 @@ router.post('/:id/reminders', async (req, res) => {
 
 router.patch('/:id/reminders/:reminderId/complete', async (req, res) => {
     const changed = await mongoose.connection.transaction(async session => {
-        const lead = await TrainingLead.findOne({ ...active, _id: req.params.id }).select('_id').session(session).lean();
+        const lead = await TrainingLead.findOne({ ...active, _id: req.params.id }).select('_id followUpAction').session(session).lean();
         if (!lead) return false;
         const reminder = await Reminder.findOne({ tenantId, leadSource: 'legacy', leadId: lead._id, _id: req.params.reminderId })
             .select('completed').session(session).lean();
         if (!reminder) return false;
         if (!reminder.completed) {
             await Reminder.updateOne({ tenantId, _id: reminder._id }, { $set: { completed: true } }, { session });
-            await TrainingLead.updateOne({ ...active, _id: lead._id }, { $set: { followUpAction: 'Completed' } }, { session });
+            await TrainingLead.updateOne({ ...active, _id: lead._id }, { $set: { followUpAction: 'Completed' },
+                $push: { pipelineHistory: { $each: changes(lead, { followUpAction: 'Completed' }, trainingFields) } } }, { session });
         }
         return true;
     });

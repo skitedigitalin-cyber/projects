@@ -6,6 +6,7 @@ import axios from 'axios';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Sales from './pages/Sales';
+import LeadHistory from './pages/LeadHistory';
 import Finance from './pages/Finance';
 import Accounts from './pages/Accounts';
 import HR from './pages/HR';
@@ -103,6 +104,7 @@ function App() {
             <Route path="/dashboard" element={<ProtectedRoute requiredModule="dashboard"><Dashboard /></ProtectedRoute>} />
             <Route path="/calendar" element={<ProtectedRoute requiredModule="calendar"><CalendarView /></ProtectedRoute>} />
             <Route path="/employee-dashboard" element={<ProtectedRoute employeeOnly><EmployeeDashboard /></ProtectedRoute>} />
+            <Route path="/lead-history" element={<ProtectedRoute><LeadHistory /></ProtectedRoute>} />
             <Route path="/sales" element={<ProtectedRoute requiredModule="sales"><Sales /></ProtectedRoute>} />
             <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
             <Route path="/robotriq/student" element={<RobotriqStudentPortal />} />

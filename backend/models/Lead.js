@@ -106,4 +106,6 @@ const leadSchema = new mongoose.Schema({
     }
 });
 
+require('../utils/leadHistory').historySchema(leadSchema);
+
 module.exports = mongoose.model('Lead', leadSchema);
