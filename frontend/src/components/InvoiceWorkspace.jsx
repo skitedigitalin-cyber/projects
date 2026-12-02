@@ -24,7 +24,7 @@ function shareLink(invoice) {
     return `https://wa.me/${international}?text=${encodeURIComponent(message)}`;
 }
 
-export default function InvoiceWorkspace({ invoices, company, loading, failed, downloadingId, onDownload, onRecordPayment }) {
+export default function InvoiceWorkspace({ invoices, company, loading, failed, downloadingId, onDownload, onRecordPayment, onEdit, onDelete }) {
     const [selectedId, setSelectedId] = useState(null);
     const selected = invoices.find(invoice => invoice._id === selectedId) || invoices[0];
     const today = dateKey.format(new Date());
@@ -78,11 +78,13 @@ export default function InvoiceWorkspace({ invoices, company, loading, failed, d
                         </dl>
                     </article>
                     <div className="invoice-workspace-actions">
+                        {onEdit && <button type="button" onClick={() => onEdit(selected)}>Edit invoice</button>}
                         {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>}
                         {balance(selected) > 0 && <button type="button" onClick={() => onRecordPayment(selected)}>Record payment</button>}
-                        <button type="button" disabled={downloadingId === selected._id} onClick={() => onDownload(selected)}>
+                        <button type="button" className="workspace-action-light" disabled={downloadingId === selected._id} onClick={() => onDownload(selected)}>
                             {downloadingId === selected._id ? 'Preparing…' : 'Download PDF'}
                         </button>
+                        {onDelete && <button type="button" className="workspace-action-danger" onClick={() => onDelete(selected._id, number(selected))}>Delete</button>}
                     </div>
                 </div>
             )}

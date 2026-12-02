@@ -36,6 +36,7 @@ export default function Finance() {
     const [invoices, setInvoices] = useState(null);
     const [prefilledTemplateForQuote, setPrefilledTemplateForQuote] = useState(null);
     const [prefilledTemplateForInvoice, setPrefilledTemplateForInvoice] = useState(null);
+    const [invoiceToEdit, setInvoiceToEdit] = useState(null);
 
 
     // Fixed Templates feature is exclusive to Skite Digital Agency
@@ -76,6 +77,9 @@ export default function Finance() {
                 return <InvoiceHistory workspace onInvoicesChange={setInvoices} onRecordPayment={invoice => {
                     setSelectedPayment(invoice);
                     setActiveTab('record-payment');
+                }} onEditInvoice={invoice => {
+                    setInvoiceToEdit(invoice);
+                    setActiveTab('invoices');
                 }} />;
             case 'record-payment':
                 return <InvoicePayment initialInvoice={selectedPayment} onBack={() => setActiveTab('workspace')} />;
@@ -93,6 +97,8 @@ export default function Finance() {
                         onNavigateToHistory={() => setActiveTab('invoice-history')}
                         initialTemplate={prefilledTemplateForInvoice}
                         onClearInitialTemplate={() => setPrefilledTemplateForInvoice(null)}
+                        initialEditInvoice={invoiceToEdit}
+                        onClearInitialEditInvoice={() => setInvoiceToEdit(null)}
                     />
                 );
             case 'invoice-history':

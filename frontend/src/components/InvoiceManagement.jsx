@@ -28,7 +28,7 @@ const SERVICES_LIST = [
     { name: 'APP DEVELOPMENT', hsn: '998314' }
 ];
 
-export default function InvoiceManagement({ onNavigateToHistory, initialTemplate, onClearInitialTemplate }) {
+export default function InvoiceManagement({ onNavigateToHistory, initialTemplate, onClearInitialTemplate, initialEditInvoice, onClearInitialEditInvoice }) {
     const { user } = useAuth();
     // Mode: 'list' (invoices table) or 'editor' (50/50 split workspace)
     const [viewMode, setViewMode] = useState('list');
@@ -377,10 +377,23 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
         }
 
         setDiscount(inv.discount || 0);
+        setTaxRate(
+            Number(inv.taxRate) > 0 ? Number(inv.taxRate)
+            : Number(inv.taxGstAmount) > 0 ? 9
+            : 0
+        );
         setNotes(inv.notes || '');
         setTermsAndConditions(inv.termsAndConditions || '');
         setViewMode('editor');
     };
+
+    // Open a specific invoice in the editor when navigated from another view
+    useEffect(() => {
+        if (initialEditInvoice) {
+            handleEditClick(initialEditInvoice);
+            if (onClearInitialEditInvoice) onClearInitialEditInvoice();
+        }
+    }, [initialEditInvoice]);
 
     // Customer Selection Handler
     const handleSelectCustomer = (cust) => {
@@ -547,6 +560,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
                 })),
                 subtotal: totals.subtotal,
                 discount: totals.discount,
+                taxRate: parseFloat(taxRate) || 0,
                 taxGstAmount: totals.taxGstAmount,
                 grandTotal: totals.grandTotal,
                 paymentStatus: paymentStatus,

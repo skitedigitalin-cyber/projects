@@ -15,7 +15,7 @@ import './InvoiceArchive.css';
 import { INVOICE_TEMPLATES } from './invoiceTemplates/templateConfigs';
 import { generateSingleInvoicePdf, generateNativeInvoicePdf, generateBatchInvoicesPdf } from '../utils/invoicePdfGenerator';
 
-export default function InvoiceHistory({ onNavigateToInvoices, workspace = false, onInvoicesChange, onRecordPayment }) {
+export default function InvoiceHistory({ onNavigateToInvoices, workspace = false, onInvoicesChange, onRecordPayment, onEditInvoice }) {
     const { user } = useAuth();
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -170,7 +170,11 @@ export default function InvoiceHistory({ onNavigateToInvoices, workspace = false
             await axios.delete(`http://localhost:5000/api/invoices/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            setInvoices(prev => prev.filter(inv => inv._id !== id));
+            setInvoices(prev => {
+                const next = prev.filter(inv => inv._id !== id);
+                onInvoicesChange?.(next);
+                return next;
+            });
         } catch (error) {
             console.error('Error deleting invoice:', error);
             alert(error.response?.data?.message || 'Failed to delete invoice');
@@ -361,7 +365,8 @@ export default function InvoiceHistory({ onNavigateToInvoices, workspace = false
 
     if (workspace) {
         return <InvoiceWorkspace invoices={invoices} company={company} loading={loading} failed={loadError}
-            downloadingId={rowDownloadingId} onDownload={handleDownloadSinglePdf} onRecordPayment={onRecordPayment} />;
+            downloadingId={rowDownloadingId} onDownload={handleDownloadSinglePdf} onRecordPayment={onRecordPayment}
+            onEdit={onEditInvoice} onDelete={handleDeleteInvoice} />;
     }
 
     return (
