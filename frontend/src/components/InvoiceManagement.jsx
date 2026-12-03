@@ -113,6 +113,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
 
     // Tax & Notes
     const [taxRate, setTaxRate] = useState(9); // 9% CGST + 9% SGST = 18%
+    const [taxType, setTaxType] = useState('CGST_SGST');
     const [discount, setDiscount] = useState(0);
     const [notes, setNotes] = useState('');
     const [termsAndConditions, setTermsAndConditions] = useState(
@@ -162,6 +163,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
                 qty: it.qty || 1
             })));
         }
+        setTaxType(tmpl.taxType || 'CGST_SGST');
         setTaxRate(rate);
         setDiscount(0);
         setNotes(tmpl.notes || '');
@@ -335,6 +337,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
         setAddressLine2('');
         setLocationCity('');
         setItems([{ description: '', hsn: '', price: '', qty: 1 }]);
+        setTaxType('CGST_SGST');
         setTaxRate(9);
         setDiscount(0);
         setNotes('');
@@ -376,6 +379,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
             setItems([{ description: '', hsn: '', price: '', qty: 1 }]);
         }
 
+        setTaxType(inv.taxType || 'CGST_SGST');
         setDiscount(inv.discount || 0);
         setTaxRate(
             Number(inv.taxRate) > 0 ? Number(inv.taxRate)
@@ -489,9 +493,10 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
         subtotal: totals.subtotal,
         subTotal: totals.subtotal,
         discount: totals.discount,
+        taxType,
         taxRate: parseFloat(taxRate) || 0,
-        cgst: totals.cgst,
-        sgst: totals.sgst,
+        cgst: taxType === 'IGST' ? 0 : totals.cgst,
+        sgst: taxType === 'IGST' ? 0 : totals.sgst,
         taxGstAmount: totals.taxGstAmount,
         taxAmount: totals.taxGstAmount,
         grandTotal: totals.grandTotal,
@@ -560,6 +565,7 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
                 })),
                 subtotal: totals.subtotal,
                 discount: totals.discount,
+                taxType,
                 taxRate: parseFloat(taxRate) || 0,
                 taxGstAmount: totals.taxGstAmount,
                 grandTotal: totals.grandTotal,
@@ -1085,19 +1091,25 @@ export default function InvoiceManagement({ onNavigateToHistory, initialTemplate
                                 Tax Rates & Terms
                             </h3>
 
+                            <label className="flex items-center gap-2 text-xs font-bold">
+                                <input type="checkbox" checked={taxType === 'IGST'} onChange={e => setTaxType(e.target.checked ? 'IGST' : 'CGST_SGST')} />
+                                Use IGST (interstate billing)
+                            </label>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                                 <div>
                                     <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                                        Tax Rate (CGST % + SGST %)
+                                        {taxType === 'IGST' ? 'IGST Rate (%)' : 'Tax Rate (CGST % + SGST %)'}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <input 
                                             type="number" 
-                                            value={taxRate} 
-                                            onChange={(e) => setTaxRate(parseFloat(e.target.value) || 0)} 
+                                            min="0"
+                                            step="any"
+                                            value={taxType === 'IGST' ? taxRate * 2 : taxRate}
+                                            onChange={(e) => setTaxRate((parseFloat(e.target.value) || 0) / (taxType === 'IGST' ? 2 : 1))}
                                             className="w-24 px-3 py-2 border border-[#e6e6e3] rounded-xl font-bold font-mono text-[#111111] focus:outline-none focus:border-[#111111]"
                                         />
-                                        <span className="text-slate-500 font-medium">% each (Total: {(parseFloat(taxRate) || 0) * 2}%)</span>
+                                        <span className="text-slate-500 font-medium">{taxType === 'IGST' ? '% IGST' : `% each (Total: ${(parseFloat(taxRate) || 0) * 2}%)`}</span>
                                     </div>
                                 </div>
                                 <div>

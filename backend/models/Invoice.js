@@ -20,6 +20,7 @@ const invoiceSchema = new mongoose.Schema({
     
     subtotal: { type: Number, default: 0 },
     discount: { type: Number, default: 0 },
+    taxType: { type: String, enum: ['CGST_SGST', 'IGST'], default: 'CGST_SGST' },
     taxRate: { type: Number, default: 0 },
     taxGstAmount: { type: Number, default: 0 },
     grandTotal: { type: Number, default: 0 },

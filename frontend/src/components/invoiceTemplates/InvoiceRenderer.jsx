@@ -1,3 +1,4 @@
+import { invoiceTaxRows } from '../../utils/invoiceTax';
 import React from 'react';
 import { CheckCircle2, Clock, AlertCircle, Building2, Phone, Mail, MapPin } from 'lucide-react';
 
@@ -69,6 +70,8 @@ export default function InvoiceRenderer({
     const formattedDueDate = invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Due on Receipt';
 
     // Helper to format currency
+    const taxRows = invoiceTaxRows(invoice);
+    const taxLabel = taxRows.map(row => row.label).join(' + ') || 'GST';
     const inr = (val) => Number(val || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
     // Amount in words (Indian Rupee Words format: Lakh, Thousand, Hundred)
@@ -287,26 +290,12 @@ export default function InvoiceRenderer({
                                 </tr>
 
                                 {/* CGST & SGST (if applicable) */}
-                                {activeTaxRate > 0 && (
-                                    <>
-                                        <tr>
-                                            <td colSpan={4} className="p-2 text-right font-normal text-slate-900 border" style={{ borderColor: activeColor }}>
-                                                CGST {activeTaxRate}%
-                                            </td>
-                                            <td className="p-2 text-right font-mono text-slate-900 border" style={{ borderColor: activeColor }}>
-                                                {inr(cgstVal)}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td colSpan={4} className="p-2 text-right font-normal text-slate-900 border" style={{ borderColor: activeColor }}>
-                                                SGST {activeTaxRate}%
-                                            </td>
-                                            <td className="p-2 text-right font-mono text-slate-900 border" style={{ borderColor: activeColor }}>
-                                                {inr(sgstVal)}
-                                            </td>
-                                        </tr>
-                                    </>
-                                )}
+                                {taxRows.map(row => (
+                                    <tr key={row.label}>
+                                        <td colSpan={4} className="p-2 text-right border" style={{ borderColor: activeColor }}>{row.label}</td>
+                                        <td className="p-2 text-right font-mono border" style={{ borderColor: activeColor }}>{inr(row.amount)}</td>
+                                    </tr>
+                                ))}
 
                                 {/* TOTAL Row */}
                                 <tr>
@@ -464,7 +453,7 @@ export default function InvoiceRenderer({
                                 </div>
                             )}
                             <div className="flex justify-between text-slate-600">
-                                <span>GST Tax:</span>
+                                <span>{taxLabel}:</span>
                                 <span className="font-mono">₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span>
                             </div>
                             <div className="flex justify-between pt-2 border-t-2 border-slate-900 font-black text-sm text-slate-900">
@@ -565,7 +554,7 @@ export default function InvoiceRenderer({
                             <div className="space-y-2 text-xs">
                                 <div className="flex justify-between text-slate-600 p-1"><span>Subtotal:</span><span className="font-mono">₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
                                 {invoice.discount > 0 && <div className="flex justify-between text-red-600 p-1"><span>Discount:</span><span className="font-mono">-₹{inr(invoice.discount)}</span></div>}
-                                <div className="flex justify-between text-slate-600 p-1"><span>Tax (GST):</span><span className="font-mono">₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                                <div className="flex justify-between text-slate-600 p-1"><span>{taxLabel}:</span><span className="font-mono">₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                                 <div className="flex justify-between p-3 text-white rounded-xl font-bold text-sm" style={{ backgroundColor: corpColor }}>
                                     <span>Grand Total:</span>
                                     <span className="font-mono text-base">₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -654,7 +643,7 @@ export default function InvoiceRenderer({
                         </div>
                         <div className="w-64 space-y-1.5 text-right">
                             <div className="flex justify-between text-slate-600"><span>Subtotal:</span><span>₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
-                            <div className="flex justify-between text-slate-600"><span>GST:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                            <div className="flex justify-between text-slate-600"><span>{taxLabel}:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                             <div className="flex justify-between pt-1.5 border-t border-slate-200 font-black text-sm text-emerald-700">
                                 <span>Grand Total:</span>
                                 <span>₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -730,7 +719,7 @@ export default function InvoiceRenderer({
                         </div>
                         <div className="w-64 space-y-1 text-xs text-right">
                             <div className="flex justify-between text-slate-600"><span>Subtotal:</span><span>₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
-                            <div className="flex justify-between text-slate-600"><span>Tax (GST 18%):</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                            <div className="flex justify-between text-slate-600"><span>{taxLabel}:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                             <div className="flex justify-between pt-2 border-t border-violet-200 font-black text-base text-violet-700">
                                 <span>Total Due:</span>
                                 <span>₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -804,7 +793,7 @@ export default function InvoiceRenderer({
                             </div>
                             <div className="w-72 space-y-2 text-xs">
                                 <div className="flex justify-between text-slate-600"><span>Subtotal:</span><span className="font-mono">₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
-                                <div className="flex justify-between text-slate-600"><span>GST 18%:</span><span className="font-mono">₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                                <div className="flex justify-between text-slate-600"><span>{taxLabel}:</span><span className="font-mono">₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                                 <div className="flex justify-between p-3 bg-slate-950 text-white rounded font-bold text-sm">
                                     <span className="text-amber-400">Net Due:</span>
                                     <span className="text-amber-400 font-mono text-base">₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -876,7 +865,7 @@ export default function InvoiceRenderer({
                     <div className="flex justify-between items-center pt-2 text-[11px]">
                         <span className="text-slate-400">Compact Billing Format</span>
                         <div className="text-right space-y-0.5">
-                            <div>Subtotal: ₹{inr(invoice.subtotal || invoice.subTotal)} | GST: ₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</div>
+                            <div>Subtotal: ₹{inr(invoice.subtotal || invoice.subTotal)} | {taxLabel}: ₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</div>
                             <div className="text-sm font-black text-slate-900">Total: ₹{inr(invoice.grandTotal || invoice.totalAmount)}</div>
                         </div>
                     </div>
@@ -940,7 +929,7 @@ export default function InvoiceRenderer({
                     <div className="flex justify-end pt-4 border-t border-stone-300 font-sans text-xs">
                         <div className="w-64 space-y-1 text-right">
                             <div className="flex justify-between text-stone-600"><span>Subtotal:</span><span>₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
-                            <div className="flex justify-between text-stone-600"><span>Tax:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                            <div className="flex justify-between text-stone-600"><span>{taxLabel}:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                             <div className="flex justify-between pt-2 border-t border-stone-400 font-serif text-lg font-bold text-stone-900">
                                 <span>Total:</span>
                                 <span>₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -1017,7 +1006,7 @@ export default function InvoiceRenderer({
                     <div className="flex justify-end pt-2 text-xs font-bold">
                         <div className="w-64 space-y-1 text-right">
                             <div>SUBTOTAL: ₹{inr(invoice.subtotal || invoice.subTotal)}</div>
-                            <div>GST_TAX: ₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</div>
+                            <div>{taxLabel}: ₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</div>
                             <div className="text-base font-black border-t-2 border-black pt-1">GRAND_TOTAL: ₹{inr(invoice.grandTotal || invoice.totalAmount)}</div>
                         </div>
                     </div>
@@ -1100,7 +1089,7 @@ export default function InvoiceRenderer({
                         <div className="flex justify-end pt-4 border-t border-slate-100">
                             <div className="w-64 space-y-1.5 text-right text-xs">
                                 <div className="flex justify-between text-slate-600"><span>Subtotal:</span><span>₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
-                                <div className="flex justify-between text-slate-600"><span>GST:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
+                                <div className="flex justify-between text-slate-600"><span>{taxLabel}:</span><span>₹{inr(invoice.taxGstAmount || invoice.taxAmount)}</span></div>
                                 <div className="flex justify-between pt-2 border-t border-slate-200 font-black text-lg bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent">
                                     <span>Total:</span>
                                     <span>₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>
@@ -1225,8 +1214,7 @@ export default function InvoiceRenderer({
                         <div className="p-5 space-y-2.5 text-xs">
                             <div className="flex justify-between text-slate-700"><span>Taxable Value:</span><span className="font-mono font-medium">₹{inr(invoice.subtotal || invoice.subTotal)}</span></div>
                             {invoice.discount > 0 && <div className="flex justify-between text-red-600 font-medium"><span>Discount:</span><span className="font-mono">-₹{inr(invoice.discount)}</span></div>}
-                            <div className="flex justify-between text-slate-700"><span>CGST (9%):</span><span className="font-mono font-medium">₹{inr((invoice.taxGstAmount || invoice.taxAmount || 0) / 2)}</span></div>
-                            <div className="flex justify-between text-slate-700"><span>SGST (9%):</span><span className="font-mono font-medium">₹{inr((invoice.taxGstAmount || invoice.taxAmount || 0) / 2)}</span></div>
+                            {taxRows.map(row => <div key={row.label} className="flex justify-between text-slate-700"><span>{row.label}:</span><span className="font-mono font-medium">₹{inr(row.amount)}</span></div>)}
                             <div className="flex justify-between pt-3 border-t-2 border-slate-900 font-black text-sm text-slate-950">
                                 <span>Total Invoice Value:</span>
                                 <span className="font-mono text-base">₹{inr(invoice.grandTotal || invoice.totalAmount)}</span>

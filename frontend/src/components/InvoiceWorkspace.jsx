@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './InvoiceWorkspace.css';
+import { invoiceTaxRows } from '../utils/invoiceTax';
 
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, trailingZeroDisplay: 'stripIfInteger' });
 const invoiceDate = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
@@ -73,7 +74,7 @@ export default function InvoiceWorkspace({ invoices, company, loading, failed, d
                         <dl className="invoice-workspace-totals">
                             <div><dt>Subtotal</dt><dd>{money.format(selected.subtotal || 0)}</dd></div>
                             {selected.discount > 0 && <div><dt>Discount</dt><dd>{money.format(selected.discount)}</dd></div>}
-                            {selected.taxGstAmount > 0 && <div><dt>GST{selected.taxRate ? ` ${selected.taxRate}%` : ''}</dt><dd>{money.format(selected.taxGstAmount)}</dd></div>}
+                            {invoiceTaxRows(selected).map(row => <div key={row.label}><dt>{row.label}</dt><dd>{money.format(row.amount)}</dd></div>)}
                             <div><dt>Total</dt><dd>{money.format(selected.grandTotal || 0)}</dd></div>
                         </dl>
                     </article>

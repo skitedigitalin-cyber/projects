@@ -1,3 +1,4 @@
+import { invoiceTaxRows } from './invoiceTax';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas-pro';
@@ -278,14 +279,10 @@ export function renderInvoicePage(doc, invoice, company = {}, assets = {}, custo
                 { content: 'Subtotal', colSpan: 4, styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
                 { content: subtotalVal.toLocaleString('en-IN', { minimumFractionDigits: 2 }), styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
             ],
-            [
-                { content: `CGST ${activeTaxRate}%`, colSpan: 4, styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
-                { content: cgstVal.toLocaleString('en-IN', { minimumFractionDigits: 2 }), styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
-            ],
-            [
-                { content: `SGST ${activeTaxRate}%`, colSpan: 4, styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
-                { content: sgstVal.toLocaleString('en-IN', { minimumFractionDigits: 2 }), styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
-            ],
+            ...invoiceTaxRows(invoice).map(row => [
+                { content: row.label, colSpan: 4, styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
+                { content: row.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 }), styles: { halign: 'right', fontStyle: 'normal', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
+            ]),
             [
                 { content: 'TOTAL', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] } },
                 { content: grandTotalVal.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }), styles: { halign: 'right', fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] } }
