@@ -8,7 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
-import { Plus, Search, Pencil, Trash2, Phone, PhoneCall, MapPin, Building, Target, ArrowLeft, Megaphone, Globe, Monitor, Users, PhoneOutgoing, Bell, Clock, ChevronLeft, ChevronRight, Briefcase, Award, Zap, Cpu } from 'lucide-react';
+import { Plus, Pencil, Trash2, Target, ArrowLeft, Megaphone, Globe, Monitor, Users, PhoneOutgoing, Bell, ChevronLeft, ChevronRight, Briefcase, Award, Zap, Cpu } from 'lucide-react';
 import LeadDetailsModal from '../components/LeadDetailsModal';
 import FitsModal from '../components/FitsModal';
 import MqlSqlDashboard from '../components/MqlSqlDashboard';
@@ -20,6 +20,8 @@ import SalesChannelOverview, { SalesChannelMetrics } from '../components/SalesCh
 import { leadReminder, reminderGroup } from '../utils/salesPipeline';
 import SalesTargetSettings from '../components/SalesTargetSettings';
 import { compactRupees } from '../components/DashboardNumbers';
+import SalesDateRange from '../components/SalesDateRange';
+import { indiaDay } from '../utils/salesDates';
 
 const LEAD_SOURCES = ['Meta Leads', 'Cold Leads'];
 
@@ -190,20 +192,31 @@ export default function Sales() {
     };
     const [pipelineTab, setPipelineTab] = useState('Leads');
     const [searchTerm, setSearchTerm] = useState('');
+    const from = params.get('from') || '';
+    const to = params.get('to') || '';
+    const requestedLead = params.get('lead');
+    const [linkedLeadMissing, setLinkedLeadMissing] = useState(false);
+    const updateCreationRange = range => {
+        setParams(current => {
+            const next = new URLSearchParams(current);
+            for (const key of ['from', 'to']) {
+                if (range[key]) next.set(key, range[key]);
+                else next.delete(key);
+            }
+            return next;
+        }, { replace: true });
+    };
 
     const dashboardMode = (params.get('view') || '').toLowerCase(); // 'mql' | 'sql' | ''
     const isDashboardView = Boolean(selectedSource && selectedService && (dashboardMode === 'mql' || dashboardMode === 'sql'));
 
-    const openMqlDashboard = () => {
-        setParams({ channel: selectedSource, service: selectedService, view: 'mql' });
-    };
-
-    const openSqlDashboard = () => {
-        setParams({ channel: selectedSource, service: selectedService, view: 'sql' });
-    };
-
-    const closeDashboard = () => {
-        setParams({ channel: selectedSource, service: selectedService });
+    const setDashboardMode = view => {
+        setParams(current => {
+            const next = new URLSearchParams(current);
+            if (view) next.set('view', view);
+            else next.delete('view');
+            return next;
+        });
     };
 
     // Pagination (15 records per page)
@@ -231,7 +244,7 @@ export default function Sales() {
             'Rejected': 1,
             'Waiting List': 1
         });
-    }, [selectedSource, selectedService, searchTerm, pipelineTab]);
+    }, [selectedSource, selectedService, searchTerm, pipelineTab, from, to]);
 
     // Modals
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -258,6 +271,22 @@ export default function Sales() {
         }
     }
     useEffect(() => { fetchLeads(); }, []);
+
+    useEffect(() => {
+        if (!requestedLead || leadStatus !== 'ready') return;
+        const match = leads.find(lead => lead._id === requestedLead);
+        setLinkedLeadMissing(!match);
+        if (match) {
+            const tab = { Qualified: 'Qualified', Appointment: 'Appointment', Converted: 'Convert' }[match.leadStatus];
+            setPipelineTab(tab || ((match.rejectedFromStage || '').trim().toLowerCase() === 'qualified' ? 'Qualified' : 'Leads'));
+            setDraftCallStatus(null);
+            setSelectedLead(match);
+            setIsViewModalOpen(true);
+        }
+        const next = new URLSearchParams(params);
+        next.delete('lead');
+        setParams(next, { replace: true });
+    }, [requestedLead, leadStatus, leads, params, setParams]);
 
     const handleDeleteLead = async () => {
         try {
@@ -493,7 +522,9 @@ export default function Sales() {
                 (l.productServiceInterested || '').toLowerCase().includes(term)
             );
 
-            return matchesService && matchesSearch;
+            const created = selectedService && (from || to) ? indiaDay(l.createdAt) : null;
+            const matchesDate = created === null || (created && (!from || created >= from) && (!to || created <= to));
+            return matchesService && matchesSearch && matchesDate;
         });
 
     const mqlLeadsCount = useMemo(() => {
@@ -509,14 +540,6 @@ export default function Sales() {
 
     // --- KPI ---
 
-    // --- Helpers ---
-    const getTempBadge = (temp) => {
-        switch (temp) { case 'Hot': return 'bg-red-100 text-red-700'; case 'Warm': return 'bg-yellow-100 text-yellow-700'; default: return 'bg-[#e6e6e3] text-[#111111]'; }
-    };
-    const getTempIcon = (temp) => {
-        switch (temp) { case 'Hot': return '🔥'; case 'Warm': return '🌤️'; default: return '❄️'; }
-    };
-
     // --- FORM MODAL ---
     const openValue = leads.reduce((value, lead) => ['Converted', 'Lost'].includes(lead.leadStatus)
         ? value : value + (Number(lead.leadValue) || 0), 0);
@@ -525,7 +548,7 @@ export default function Sales() {
     const isPipelineView = activeTab === 'leads' && Boolean(selectedSource) && Boolean(selectedService);
 
     return (
-        <Layout workspace compactTools fullWidth={isPipelineView}>
+        <Layout workspace compactTools salesWide={isPipelineView}>
             <style dangerouslySetInnerHTML={{__html: `
                 @keyframes fadeUp {
                     from { opacity: 0; transform: translateY(40px); }
@@ -556,7 +579,7 @@ export default function Sales() {
                 }
             `}} />
             
-            <header className={isRobotriq ? "sales-page-heading robotriq-sales-views" : "sales-page-heading"}>
+            {!isPipelineView && <header className={isRobotriq ? "sales-page-heading robotriq-sales-views" : "sales-page-heading"}>
                 <div>
                     <p>Sales &amp; Leads</p>
                     <h1>{robotriqTitle || (activeTab === 'targets' ? 'Sales targets' : leadStatus === 'loading' ? 'Loading leads…' : `${leads.length} ${leads.length === 1 ? 'lead' : 'leads'}`)}
@@ -573,7 +596,8 @@ export default function Sales() {
                     </nav>
                     {!robotriqTitle && !selectedSource && <button type="button" onClick={() => navigate('/sales/lead/add')}><Plus size={15} /> Add lead</button>}
                 </div>
-            </header>
+            </header>}
+            {linkedLeadMissing && <p role="status">This lead is no longer available. <button onClick={() => setLinkedLeadMissing(false)}>Dismiss</button></p>}
 
             {activeTab === 'direct-enquiries' && <RobotriqEnquiries key="direct-enquiries" mode="direct" canDelete />}
             {activeTab === 'robotriq-reminders' && <RobotriqReminders canDelete={user.role === 'Admin'} />}
@@ -769,8 +793,8 @@ export default function Sales() {
                         leads={filteredSourceLeads}
                         serviceName={selectedService}
                         channelName={selectedSource}
-                        onBackToPipeline={closeDashboard}
-                        onSwitchMode={(m) => setParams({ channel: selectedSource, service: selectedService, view: m })}
+                        onBackToPipeline={() => setDashboardMode('')}
+                        onSwitchMode={setDashboardMode}
                         onViewLead={openViewModal}
                         onOpenFits={openFitsModal}
                         onMoveToQualified={handleQuickQualify}
@@ -778,76 +802,39 @@ export default function Sales() {
                     />
                 </div>
             ) : activeTab === 'leads' && selectedSource && selectedService ? (
-                <div className="flex min-w-0 flex-col animate-fade-up delay-100">
-                    {/* Header */}
-                    <div className="mb-5 flex flex-wrap items-center gap-4">
-                        <button 
-                            onClick={() => { setSelectedService(null); setSearchTerm(''); }} 
-                            className="p-2 border border-[#e6e6e3] rounded-lg bg-white hover:bg-[#f5f5f3] cursor-pointer transition-colors shadow-sm"
-                            title={`Back to ${selectedSource} ${isRobotriq ? 'Levels' : 'Services'}`}
-                        >
-                            <ArrowLeft size={18} className="text-slate-600" />
-                        </button>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-2xl font-bold text-[#111111] tracking-tight">
-                                    {selectedService === 'All' ? `All ${selectedSource}` : selectedService} Pipeline
-                                </h2>
-                                <span className="px-2.5 py-0.5 text-xs font-mono font-bold bg-[#f0f0ee] text-[#111111] border border-[#e6e6e3] rounded-full">
-                                    {filteredSourceLeads.length} Leads
-                                </span>
+                <div className="sales-pipeline">
+                    <header className="pipeline-heading">
+                        <div className="pipeline-identity">
+                            <button type="button" className="pipeline-back" aria-label={`Back to ${selectedSource}`}
+                                onClick={() => setSelectedService(null)}>←</button>
+                            <div>
+                                <nav className="pipeline-crumbs" aria-label="Breadcrumb">
+                                    <button type="button" onClick={() => openChannel(null)}>Lead management</button>
+                                    <span aria-hidden="true">/</span>
+                                    <button type="button" onClick={() => setSelectedService(null)}>{selectedSource}</button>
+                                    <span aria-hidden="true">/</span>
+                                    <span aria-current="page">{selectedService === 'All' ? 'All pipelines' : selectedService}</span>
+                                </nav>
+                                <h1>{selectedService === 'All' ? `All ${selectedSource}` : selectedService}
+                                    <span> · {filteredSourceLeads.length} {filteredSourceLeads.length === 1 ? 'lead' : 'leads'}</span></h1>
                             </div>
-                            <p className="text-xs text-slate-400 font-medium">
-                                <span className="hover:underline cursor-pointer" onClick={() => openChannel(null)}>Lead Management</span>
-                                {' > '}
-                                <span className="hover:underline cursor-pointer" onClick={() => setSelectedService(null)}>{selectedSource}</span>
-                                {' > '}
-                                <span className="text-slate-700 font-bold">{selectedService}</span>
-                            </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
-                            {/* Prominent MQL & SQL Option Buttons */}
-                            <div className="flex items-center gap-2 mr-1">
-                                <button
-                                    type="button"
-                                    onClick={openMqlDashboard}
-                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 hover:border-amber-400 hover:shadow-sm active:scale-95"
-                                    title="Open Dedicated MQL Dashboard (Callbacks & FITS)"
-                                >
-                                    <PhoneCall size={13} className="text-amber-600" />
-                                    <span>MQL Dashboard</span>
-                                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-200/80 text-amber-900">
-                                        {mqlLeadsCount}
-                                    </span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={openSqlDashboard}
-                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer border bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 hover:border-emerald-400 hover:shadow-sm active:scale-95"
-                                    title="Open Dedicated SQL Dashboard (Qualified Leads & Deals)"
-                                >
-                                    <Award size={13} className="text-emerald-600" />
-                                    <span>SQL Dashboard</span>
-                                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-200/80 text-emerald-900">
-                                        {sqlLeadsCount}
-                                    </span>
-                                </button>
-                            </div>
-
-                            <div className="relative group">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-hover:text-blue-500 transition-colors" size={16} />
-                                <input type="text" placeholder="Search leads..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-52 sm:w-64 pl-9 pr-4 py-2 bg-white border border-[#e6e6e3] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm shadow-sm transition-all hover:border-slate-300" />
-                            </div>
-                            <button onClick={() => openAddWithSource(selectedSource, selectedService)} className="flex items-center bg-[#111111] text-white px-4 py-2 rounded-full hover:bg-[#303030] transition-all shadow-md hover:shadow-lg text-sm font-semibold cursor-pointer active:scale-95">
-                                <Plus size={16} className="mr-1.5" /> Add Lead
-                            </button>
+                        <div className="pipeline-actions">
+                            <button type="button" onClick={() => setDashboardMode('mql')}>MQL dashboard <b>{mqlLeadsCount}</b></button>
+                            <button type="button" onClick={() => setDashboardMode('sql')}>SQL dashboard <b>{sqlLeadsCount}</b></button>
+                            <input type="search" aria-label="Search leads" placeholder="Search leads…" value={searchTerm}
+                                onChange={event => setSearchTerm(event.target.value)} />
+                            <button type="button" className="sales-primary" onClick={() => openAddWithSource(selectedSource, selectedService)}>+ Add lead</button>
                         </div>
-                    </div>
+                    </header>
+                    <SalesDateRange key={from + '/' + to} range={{ from, to }} label="Lead creation date (IST)"
+                        onApply={updateCreationRange} onClear={() => updateCreationRange({ from: '', to: '' })} />
+                    {leadStatus === 'loading' && <p className="pipeline-status" role="status">Loading leads…</p>}
+                    {leadStatus === 'error' && <p className="pipeline-status" role="alert">Could not load leads. <button onClick={fetchLeads}>Retry</button></p>}
 
                     {/* Pipeline Top Tabs */}
-                    <div className="w-full border-b border-[#e6e6e3] mb-6 overflow-x-auto shrink-0 min-h-[60px] bg-white rounded-t-[1rem]">
-                        <div className="flex items-center whitespace-nowrap w-full h-full">
+                    <nav className="pipeline-tabs" aria-label="Pipeline stages">
+                        <div>
                             {['Leads', 'Qualified', 'Appointment', 'Convert', 'Proposal Message'].map((tabName) => {
                                 const isActive = pipelineTab === tabName;
                                 
@@ -885,28 +872,15 @@ export default function Sales() {
                                 }
 
                                 return (
-                                    <button 
-                                        key={tabName} 
-                                        onClick={() => setPipelineTab(tabName)}
-                                        className={`py-4 px-8 text-[15px] font-semibold flex items-center transition-all cursor-pointer relative ${isActive ? 'text-[#3f3f3f] bg-[#f0f0ee]/50 border-b-[3px] border-blue-600' : 'text-slate-500 hover:text-slate-800 bg-white border-b-[3px] border-transparent'}`}
-                                    >
-                                        {tabName}
-                                        {tabName !== 'Proposal Message' && (
-                                            <span className={`ml-3 text-xs px-2.5 py-1 rounded-full font-bold flex items-center ${isActive ? 'bg-[#e6e6e3] text-[#111111]' : 'bg-[#f0f0ee] text-slate-500'}`}>
-                                                {tabCount}
-                                            </span>
-                                        )}
-                                        {tabAlerts > 0 && (
-                                            <span className="absolute top-2 right-2 flex h-3 w-3">
-                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                                            </span>
-                                        )}
+                                    <button key={tabName} type="button" aria-pressed={isActive} onClick={() => setPipelineTab(tabName)}>
+                                        {tabName === 'Proposal Message' ? 'Proposal message' : tabName}
+                                        {tabName !== 'Proposal Message' && <b>{tabCount}</b>}
+                                        {tabAlerts > 0 && <i title={`${tabAlerts} follow-ups due`} />}
                                     </button>
                                 );
                             })}
                         </div>
-                    </div>
+                    </nav>
 
                     {/* Pipeline Tab Content */}
                     <div className="flex-1 pb-6 w-full">
@@ -973,147 +947,60 @@ export default function Sales() {
 
                                 const displayLeads = filteredSourceLeads;
 
-                                const renderLeadCard = (lead) => {
+                                const renderLeadCard = lead => {
                                     const alert = getAlertStatusInfo(lead);
-                                    const isOverdue = alert?.status === 'overdue';
-                                    const fitsResult = calculateFitsScore(lead.fits);
-                                    const hasFits = Boolean(lead.fits && (lead.fits.familiarity || lead.fits.intention || lead.fits.time || lead.fits.spend));
-                                    const baseClass = "p-3 bg-white rounded-xl border border-slate-100 shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-slate-300 transition-all duration-200 group relative cursor-pointer";
-                                    const borderClass = isOverdue
-                                        ? "bg-gradient-to-br from-red-50/90 via-white to-red-50/40 border-red-300 border-l-[5px] border-l-red-500 shadow-xs ring-1 ring-red-200 hover:shadow-md"
-                                        : "";
+                                    const isOverdue = alert?.isOverdue;
+                                    const fits = lead.fits || {};
+                                    const hasFits = Boolean(fits.familiarity || fits.intention || fits.time || fits.spend);
+                                    const { score, label: fitLabel } = calculateFitsScore(fits);
+                                    const callback = (lead.callStatus || '').match(/^Callback \((\d+)\)$/)?.[1];
+                                    const notes = callback ? [lead.callStatus, lead[`callback${callback}Description`]].filter(Boolean).join(' · ')
+                                        : lead.callStatus === 'Waiting List' ? [lead.callStatus, lead.waitingListDescription].filter(Boolean).join(' · ')
+                                            : lead.notes || lead.qualifiedNotes || lead.appointmentNotes;
+                                    const rejected = lead.callStatus === 'Rejected' || lead.leadStatus === 'Lost';
+                                    const phone = (lead.mobileNumber || '').replace(/[^+\d]/g, '');
+                                    const maskedPhone = phone.replace(/(\d{5})(\d{2})\d{2}(\d)$/, '$1 $2••$3');
+                                    const whatsapp = (lead.whatsappNumber || lead.mobileNumber || '').replace(/\D/g, '');
+                                    const whatsappNumber = whatsapp.length === 10 ? '91' + whatsapp : whatsapp;
 
-                                    return (
-                                        <div 
-                                            key={lead._id} 
-                                            className={`${baseClass} ${borderClass}`} 
-                                            tabIndex={0}
-                                            role="button"
-                                            aria-label={lead.customerName}
-                                            onKeyDown={event => { if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); openViewModal(lead); } }}
-                                            onClick={() => openViewModal(lead)}
-                                            draggable
-                                            onDragStart={(e) => handleDragStart(e, lead._id)}
-                                        >
-                                            <div className="flex justify-between items-start gap-1 mb-1.5">
-                                                <div className="flex items-center gap-1.5 min-w-0">
-                                                    {isOverdue && (
-                                                        <span className="relative flex h-2.5 w-2.5 shrink-0" title="Follow-up Alert Due!">
-                                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
-                                                        </span>
-                                                    )}
-                                                    <h4 className="font-bold text-[#111111] text-[13px] leading-tight truncate group-hover:text-[#3f3f3f] transition-colors" title={lead.customerName}>{lead.customerName}</h4>
-                                                </div>
-                                                <div className="flex items-center gap-1 shrink-0">
-                                                    {hasFits && (
-                                                        <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-black border flex items-center gap-0.5 shadow-2xs ${fitsResult.badgeClass}`} title={`FITS Score: ${fitsResult.score}% (${fitsResult.label})`}>
-                                                            <Zap size={9} className="fill-current text-yellow-500" />
-                                                            {fitsResult.score}%
-                                                        </span>
-                                                    )}
-                                                    <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold shrink-0 ${getTempBadge(lead.leadTemperature)}`}>{getTempIcon(lead.leadTemperature)} {lead.leadTemperature}</span>
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-wrap items-center gap-1 mb-1.5">
-                                                {(lead.companyName || lead.industry) && <p className="text-[11px] text-slate-500 flex items-center font-medium truncate max-w-full"><Building size={11} className="mr-1 text-slate-400 shrink-0"/>{lead.companyName || lead.industry}</p>}
-                                                {lead.location && <span className="text-[10px] text-slate-500 font-semibold flex items-center bg-[#f0f0ee] px-1.5 py-0.2 rounded"><MapPin size={10} className="mr-0.5 text-slate-400 shrink-0" />{lead.location}</span>}
-                                            </div>
-                                            
-                                            {/* Level & Service Tags */}
-                                            <div className="flex flex-wrap items-center gap-1 mb-1.5">
-                                                {isRobotriq && (
-                                                     <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200">
-                                                        <Award size={9} className="mr-0.5 text-teal-600" />
-                                                        {getLeadLevel(lead)}
-                                                    </span>
-                                                )}
-                                                {(lead.serviceType || lead.productServiceInterested) && (
-                                                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-[#f0f0ee] text-[#111111] border border-[#ededea] truncate max-w-full">
-                                                        <Briefcase size={9} className="mr-0.5 text-blue-500 shrink-0" />
-                                                        <span className="truncate">{lead.serviceType || lead.productServiceInterested}</span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                            
-                                            {alert && (
-                                                <div className={`mt-1.5 mb-2 flex items-center justify-between text-[10px] font-bold px-2 py-1 rounded-lg shadow-2xs ${
-                                                    isOverdue ? 'bg-red-100/90 text-red-800 border border-red-200 animate-pulse' : 'bg-[#f0f0ee] text-slate-600 border border-slate-200'
-                                                }`}>
-                                                    <div className="flex items-center gap-1">
-                                                        {isOverdue ? <Bell size={11} className="mr-0.5 text-red-600 animate-bounce shrink-0" /> : <Clock size={11} className="mr-0.5 text-slate-500 shrink-0" />}
-                                                        <span className="text-[9px] uppercase tracking-wider">{isOverdue ? 'Alert Due' : 'Reminder'}</span>
-                                                    </div>
-                                                    <span className="font-extrabold">{alert.text}</span>
-                                                </div>
-                                            )}
-
-                                            <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 gap-1">
-                                                <p className="text-[11px] text-slate-600 flex items-center font-medium truncate"><Phone size={11} className="mr-1 text-slate-400 shrink-0"/>{lead.mobileNumber || '-'}</p>
-                                                <p className="text-[11px] font-black text-[#111111] bg-[#f5f5f3] px-1.5 py-0.5 rounded border border-slate-100 shrink-0">₹{(lead.leadValue || 0).toLocaleString()}</p>
-                                            </div>
-
-                                            {/^(Callback|Waiting List)/.test(lead.callStatus || '') && (
-                                                <p className="mt-1.5 text-[10px] font-semibold text-slate-600 truncate">{lead.callStatus}{lead.waitingListDescription && lead.callStatus === 'Waiting List' ? ' · ' + lead.waitingListDescription : ''}</p>
-                                            )}
-                                            {lead.callStatus === 'Rejected' && (
-                                                <div className="mt-2 p-1.5 bg-red-50 rounded-lg border border-red-100 text-[10px]">
-                                                    <p className="text-[9px] text-red-600 font-bold mb-0.5">Rejected from {lead.rejectedFromStage || 'Unknown'}</p>
-                                                    <p className="text-[10px] text-red-800 line-clamp-2" title={lead.rejectReason}>{lead.rejectReason || 'No reason'}</p>
-                                                </div>
-                                            )}
-                                            {/* FITS Assessment & Score Block */}
-                                            {hasFits ? (
-                                                <div className="mt-2 pt-2 border-t border-slate-100" onClick={e => e.stopPropagation()}>
-                                                    <div className="mb-1.5 p-2 bg-blue-50/80 border border-blue-100 rounded-lg text-[10px] space-y-0.5 shadow-2xs">
-                                                        <div className="flex items-center justify-between text-blue-700 font-bold text-[10px]">
-                                                            <span className="flex items-center gap-0.5"><Zap size={10} className="text-yellow-500 fill-yellow-400" /> FITS Score</span>
-                                                            <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold ${fitsResult.badgeClass}`}>{fitsResult.score}% ({fitsResult.label})</span>
-                                                        </div>
-                                                        <div className="w-full bg-blue-200/60 rounded-full h-1 mt-1 overflow-hidden">
-                                                            <div className={`h-full rounded-full ${fitsResult.barColor}`} style={{ width: `${Math.min(100, (fitsResult.score / 70) * 100)}%` }} />
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-0.5 text-[10px] text-slate-700 pt-1">
-                                                            <div className="truncate">Fam: <strong className="text-slate-900">{lead.fits.familiarity || '-'}</strong></div>
-                                                            <div className="truncate">Intent: <strong className="text-slate-900">{lead.fits.intention || '-'}</strong></div>
-                                                            <div className="truncate">Time: <strong className="text-slate-900">{lead.fits.time || '-'}</strong></div>
-                                                            <div className="truncate">Spend: <strong className="text-slate-900">{lead.fits.spend || '-'}</strong></div>
-                                                        </div>
-                                                        {lead.fits.intentionReason && (
-                                                            <p className="text-[9px] text-slate-500 italic truncate pt-0.5" title={lead.fits.intentionReason}>
-                                                                "{lead.fits.intentionReason}"
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openFitsModal(lead)}
-                                                        className="w-full py-1 px-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[10px] font-bold rounded-lg shadow-2xs hover:shadow transition-all flex items-center justify-center gap-1 cursor-pointer"
-                                                    >
-                                                        <Zap size={11} className="text-yellow-300" />
-                                                        <span>Update FITS</span>
-                                                    </button>
-                                                </div>
-                                            ) : lead.callStatus === 'Called' ? (
-                                                <div className="mt-2 pt-2 border-t border-slate-100" onClick={e => e.stopPropagation()}>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openFitsModal(lead)}
-                                                        className="w-full py-1 px-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[10px] font-bold rounded-lg shadow-2xs hover:shadow transition-all flex items-center justify-center gap-1 cursor-pointer"
-                                                    >
-                                                        <Zap size={11} className="text-yellow-300" />
-                                                        <span>FITS Assessment</span>
-                                                    </button>
-                                                </div>
-                                            ) : null}
-
-                                            {/* Quick Action Buttons */}
-                                            <div className="absolute top-2 right-2 flex flex-col space-y-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm p-0.5 rounded-lg border border-slate-100 shadow-sm" onClick={e => e.stopPropagation()}>
-                                                <button onClick={() => openEditModal(lead)} className="p-1 text-slate-400 hover:text-[#3f3f3f] hover:bg-[#f0f0ee] rounded transition-colors"><Pencil size={12}/></button>
-                                                <button onClick={() => openDeleteModal(lead)} className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"><Trash2 size={12}/></button>
-                                            </div>
+                                    return <article key={lead._id} className="pipeline-card" data-due={Boolean(isOverdue)}
+                                        onClick={event => { if (!event.target.closest('a, button, [aria-disabled]')) openViewModal(lead); }}
+                                        draggable onDragStart={event => handleDragStart(event, lead._id)}>
+                                        <header>
+                                            <button type="button" onClick={() => openViewModal(lead)}>{lead.customerName}</button>
+                                            <span className="pipeline-temperature" data-temperature={lead.leadTemperature || 'Cold'}>{lead.leadTemperature || 'Cold'}</span>
+                                        </header>
+                                        <div className="pipeline-company">
+                                            {(lead.companyName || lead.industry) && <p>{lead.companyName || lead.industry}</p>}
+                                            {lead.location && <p>{lead.location}</p>}
+                                            {selectedService === 'All' && (lead.serviceType || lead.productServiceInterested) && <p>{isRobotriq ? getLeadLevel(lead) : lead.serviceType || lead.productServiceInterested}</p>}
                                         </div>
-                                    );
+                                        {alert && <div className="pipeline-reminder" data-due={isOverdue}>
+                                            <strong>{isOverdue ? 'Follow-up due' : 'Reminder'}</strong><time dateTime={alert.date.toISOString()}>{alert.text}</time>
+                                        </div>}
+                                        {rejected ? <p className="pipeline-rejected">{[
+                                            lead.rejectedFromStage ? 'Rejected from ' + lead.rejectedFromStage : 'Rejected', lead.rejectReason
+                                        ].filter(Boolean).join(' · ')}</p> : notes && <p className="pipeline-notes">{notes}</p>}
+                                        {hasFits ? <button className="pipeline-fits" type="button" aria-label="Update FITS assessment"
+                                            onClick={() => openFitsModal(lead)}>
+                                            <span>FITS score <strong>{score}% · {fitLabel.replace(' (70%)', '')}</strong></span>
+                                            <span className="pipeline-fit-progress"><i data-hot={score >= 65} style={{ width: score + '%' }} /></span>
+                                            <span className="pipeline-fit-details">
+                                                <span>Familiar <b>{fits.familiarity || '—'}</b></span><span>Intent <b>{fits.intention || '—'}</b></span>
+                                                <span>Time <b>{fits.time || '—'}</b></span><span>Spend <b>{fits.spend || '—'}</b></span>
+                                            </span>
+                                        </button> : lead.callStatus === 'Called' && <button type="button" className="pipeline-add-fits"
+                                            onClick={() => openFitsModal(lead)}>+ FITS assessment</button>}
+                                        <div className="pipeline-contact"><span>{maskedPhone || '—'}</span>
+                                            <strong>₹{Number(lead.leadValue || 0).toLocaleString('en-IN')}</strong></div>
+                                        <div className="pipeline-card-actions">
+                                            {phone ? <a href={'tel:' + phone}>Call</a> : <span aria-disabled="true">Call</span>}
+                                            {whatsappNumber ? <a href={'https://wa.me/' + whatsappNumber} target="_blank" rel="noreferrer">WhatsApp</a>
+                                                : <span aria-disabled="true">WhatsApp</span>}
+                                            <button type="button" aria-label={`Edit ${lead.customerName}`} onClick={() => openEditModal(lead)}><Pencil size={13} /></button>
+                                            <button type="button" aria-label={`Delete ${lead.customerName}`} onClick={() => openDeleteModal(lead)}><Trash2 size={13} /></button>
+                                        </div>
+                                    </article>;
                                 };
 
                                 // If not on Leads or Qualified tab, show simple grid view of those leads (Appointment, Convert)
@@ -1134,7 +1021,7 @@ export default function Sales() {
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                                    <div className="pipeline-card-grid">
                                                         {paginatedTabLeads.map(lead => renderLeadCard(lead))}
                                                     </div>
 
@@ -1173,25 +1060,18 @@ export default function Sales() {
                                 const isQualifiedTab = pipelineTab === 'Qualified';
 
                                 // Kanban stages: customize first column based on active tab ('Qualified' vs 'Lead')
-                                const kanbanStages = isQualifiedTab ? [
-                                    { status: 'Qualified', label: 'Qualified', dotColor: 'bg-purple-600', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Called', label: 'Called', dotColor: 'bg-blue-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Contacted', label: 'Callback', dotColor: 'bg-amber-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Not Attend', label: 'Not Attend', dotColor: 'bg-orange-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Rejected', label: 'Rejected', dotColor: 'bg-rose-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Waiting List', label: 'Waiting List', dotColor: 'bg-violet-500', bgColor: 'bg-[#f5f5f3]/50' }
-                                ] : [
-                                    { status: 'New', label: 'Lead', dotColor: 'bg-[#ff6a3d]', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Called', label: 'Called', dotColor: 'bg-blue-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Contacted', label: 'Callback', dotColor: 'bg-amber-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Not Attend', label: 'Not Attend', dotColor: 'bg-orange-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Rejected', label: 'Rejected', dotColor: 'bg-rose-500', bgColor: 'bg-[#f5f5f3]/50' },
-                                    { status: 'Waiting List', label: 'Waiting List', dotColor: 'bg-violet-500', bgColor: 'bg-[#f5f5f3]/50' }
+                                const kanbanStages = [
+                                    isQualifiedTab ? { status: 'Qualified', label: 'Qualified' } : { status: 'New', label: 'Lead' },
+                                    { status: 'Called', label: 'Called' },
+                                    { status: 'Contacted', label: 'Callback' },
+                                    { status: 'Not Attend', label: 'Not attend' },
+                                    { status: 'Rejected', label: 'Rejected' },
+                                    { status: 'Waiting List', label: 'Waiting list' }
                                 ];
 
                                 return (
-                                    <div className="flex gap-2 sm:gap-2.5 w-full h-full pb-2 animate-fade-up overflow-x-hidden">
-                                    {kanbanStages.map((stage, idx) => {
+                                    <div className="pipeline-board" role="region" aria-label="Pipeline board" tabIndex={0}>
+                                    {kanbanStages.map(stage => {
                                     // Custom filtering based on callStatus
                                     const kanbanDisplayLeads = isQualifiedTab
                                         ? displayLeads.filter(l => l.leadStatus === 'Qualified' || (l.rejectedFromStage || '').trim().toLowerCase() === 'qualified')
@@ -1217,36 +1097,14 @@ export default function Sales() {
                                     const paginatedStageLeads = stageLeads.slice((currentColPage - 1) * PAGE_SIZE, currentColPage * PAGE_SIZE);
 
                                     return (
-                                        <div 
-                                            key={idx} 
-                                            className={`flex-1 min-w-0 flex flex-col ${stage.bgColor} border border-[#e6e6e3] rounded-2xl overflow-hidden shadow-2xs transition-colors duration-300`}
-                                            onDragOver={handleDragOver}
-                                            onDrop={(e) => handleDrop(e, stage.status)}
-                                        >
-                                            {/* Stage Header */}
-                                            <div className="p-2.5 px-3 border-b border-[#e6e6e3] flex justify-between items-center bg-white/80 backdrop-blur-sm rounded-t-2xl">
-                                                <div className="flex items-center space-x-1.5 min-w-0">
-                                                    <div className={`w-2.5 h-2.5 rounded-full ${stage.dotColor} shrink-0`}></div>
-                                                    <h3 className="font-bold text-slate-800 text-xs sm:text-[13px] truncate">{stage.label}</h3>
-                                                    {stageAlertCount > 0 && (
-                                                        <span className="relative flex h-2 w-2 shrink-0 ml-0.5" title={`${stageAlertCount} follow-up alert(s) due in ${stage.label}`}>
-                                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-1.5 shrink-0">
-                                                    {stageAlertCount > 0 && (
-                                                        <span className="bg-red-50 text-red-600 border border-red-200 text-[10px] font-black px-1.5 py-0.2 rounded-full flex items-center gap-0.5 shadow-2xs" title={`${stageAlertCount} alert(s) due`}>
-                                                            <Bell size={9} className="text-red-500 animate-pulse" /> {stageAlertCount}
-                                                        </span>
-                                                    )}
-                                                    <span className="bg-white border border-[#e6e6e3] text-slate-600 px-2 py-0.2 rounded-full text-[10px] font-bold shrink-0">{stageLeads.length}</span>
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Stage Content */}
-                                            <div className="p-2 min-h-[450px] flex-1 flex flex-col gap-2 overflow-y-auto max-h-[72vh]">
+                                        <section key={stage.status} className="pipeline-column" data-stage={stage.status}
+                                            onDragOver={handleDragOver} onDrop={event => handleDrop(event, stage.status)}>
+                                            <header>
+                                                <h3><i />{stage.label}</h3>
+                                                <div>{stageAlertCount > 0 && <b className="pipeline-due-count">{stageAlertCount} due</b>}
+                                                    <b>{stageLeads.length}</b></div>
+                                            </header>
+                                            <div className="pipeline-column-cards">
                                                 {stageLeads.length === 0 ? (
                                                     <div className="h-20 flex items-center justify-center text-slate-400 text-xs font-medium border-2 border-dashed border-[#e6e6e3] rounded-xl">
                                                         Empty
@@ -1278,7 +1136,7 @@ export default function Sales() {
                                                     </button>
                                                 </div>
                                             )}
-                                        </div>
+                                        </section>
                                     );
                                 })}
                                 </div>

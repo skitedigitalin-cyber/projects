@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import './WorkspaceLayout.css';
 
-export default function Layout({ children, noPadding = false, workspace = false, pendingCount = 0, compactTools = false, fullWidth = false }) {
+export default function Layout({ children, noPadding = false, workspace = false, pendingCount = 0, compactTools = false, fullWidth = false, salesWide = false }) {
     const { user, logout } = useContext(AuthContext);
     const navigate = useNavigate();
     const location = useLocation();
@@ -101,16 +101,17 @@ export default function Layout({ children, noPadding = false, workspace = false,
             <div className="skite-workspace">
                 <header className="skite-workspace-header">
                     <Link to="/dashboard" className="skite-workspace-brand flex items-center">
-                        <img 
+                        {salesWide && isSkite ? <><i className="sales-brand-mark" aria-hidden="true" /><b>skite</b></> : <img
                             src="https://skitedigital.in/assets/logo-DocXizzF.webp" 
                             alt="Skite Logo" 
                             className="h-8 max-h-8 w-auto object-contain" 
                             onError={(e) => { e.currentTarget.src = '/skite-logo.webp'; }} 
-                        />
+                        />}
                     </Link>
                     <nav className="skite-workspace-nav" aria-label="Main navigation" hidden={isCollapsed}>
                         {navItems.map(item => (
-                            <Link key={item.id} to={item.path} aria-current={location.pathname === item.path ? 'page' : undefined}>
+                            <Link key={item.id} to={item.path} aria-current={location.pathname === item.path
+                                || (item.id === 'sales' && location.pathname === '/lead-history') ? 'page' : undefined}>
                                 {navLabels[item.id] || item.name}
                             </Link>
                         ))}
@@ -147,7 +148,7 @@ export default function Layout({ children, noPadding = false, workspace = false,
                         </details>
                     </div>
                 </header>
-            <main className={noPadding ? undefined : fullWidth ? 'skite-workspace-main skite-workspace-main-full' : 'skite-workspace-main'}>
+            <main className={noPadding ? undefined : `skite-workspace-main${salesWide ? ' skite-workspace-sales-wide' : fullWidth ? ' skite-workspace-main-full' : ''}`}>
                 {children}
             </main>
             </div>

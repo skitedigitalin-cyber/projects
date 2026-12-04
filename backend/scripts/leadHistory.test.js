@@ -92,6 +92,46 @@ const id = '111111111111111111111111';
     const pattern = new RegExp(filter.$or[0].customerName.$regex, 'i');
     assert.ok(pattern.test('A.*(test)'));
     assert.ok(!pattern.test('Aanythingtest'));
+
+    assert.equal((await request('?from=2026-11-31&to=2026-12-01')).status, 400);
+    assert.equal((await request('?from=2026-12-02&to=2026-12-01')).status, 400);
+    const rows = Array.from({ length: 10 }, (_, index) => ({
+        _id: String(index), customerName: index === 8 ? '=HYPERLINK("test")' : 'Lead ' + index,
+        leadSource: index === 9 ? 'Cold Call' : 'Meta Ads',
+        serviceType: 'Web Development',
+        createdAt: new Date('2026-11-29T18:30:00.000Z'),
+        callHistory: [{ status: 'Called', date: '2026-11-30T18:30:00.000Z' }],
+        pipelineHistory: [
+            { field: 'callStatus', from: 'Called', to: 'Callback (1)', at: new Date('2026-12-01T18:29:59.999Z') },
+            { field: 'leadStatus', to: 'Qualified', at: new Date('2026-12-01T18:30:00.000Z') }
+        ]
+    }));
+    rows[0].createdAt = new Date('2026-11-30T18:30:00.000Z');
+    t.mock.method(Lead, 'find', scope => {
+        assert.equal(scope.tenantId, skite);
+        assert.deepEqual(scope.$and[0].$or[0].createdAt, {
+            $gte: new Date('2026-11-30T18:30:00.000Z'), $lt: new Date('2026-12-01T18:30:00.000Z')
+        });
+        return { select: () => ({ sort: () => ({ lean: () => ({ cursor: async function* () { yield* rows; } }) }) }) };
+    });
+    const reportPath = '?from=2026-12-01&to=2026-12-01&channel=Meta%20Leads&service=Web%20Development';
+    const report = await (await request(reportPath + '&page=2')).json();
+    assert.equal(report.total, 9);
+    assert.equal(report.pages, 2);
+    assert.equal(report.leads[0]._id, '8');
+    assert.equal(report.leads[0].dates.Callback, '2026-12-01T18:29:59.999Z');
+    assert.equal(report.leads[0].dates.Added, undefined);
+    assert.equal(report.counts.Added, 1);
+    assert.equal(report.counts.Called, 9);
+    assert.equal(report.counts.Qualified, 0);
+    assert.deepEqual(report.addedDays, { '2026-12-01': 1 });
+    assert.deepEqual(report.channels, ['Cold Leads', 'Meta Leads']);
+    const exported = await request(reportPath + '&format=csv');
+    assert.match(exported.headers.get('content-type'), /text\/csv/);
+    const csv = await exported.text();
+    assert.equal(csv.split('\r\n').length, 10);
+    assert.ok(csv.includes('Called (IST)'));
+    assert.ok(csv.includes("'=HYPERLINK"));
 });
 
  test('Robotriq training status changes append once and cannot accept client history', async t => {
