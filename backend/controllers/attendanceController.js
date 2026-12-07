@@ -1,5 +1,6 @@
 const Attendance = require('../models/Attendance');
 const Employee = require('../models/Employee');
+const { hasShiftTask } = require('../utils/shiftTasks');
 const { tenantId: robotriqTenantId } = require('../middleware/robotriqStaff');
 
 // Helper to get today's calendar date string in IST (YYYY-MM-DD)
@@ -54,6 +55,10 @@ exports.checkIn = async (req, res) => {
         const todayStr = getISTDateString();
         const todayStart = new Date(`${todayStr}T00:00:00+05:30`);
         const todayEnd = new Date(`${todayStr}T23:59:59.999+05:30`);
+
+        if (!await hasShiftTask(req.user, employee._id)) {
+            return res.status(400).json({ message: 'Please create a task or ask your admin to assign one before starting your shift.' });
+        }
 
         const robotriq = req.user.tenantId === robotriqTenantId;
         if (robotriq) {
@@ -188,6 +193,17 @@ exports.checkOut = async (req, res) => {
             return res.status(409).json({ message: 'Use a check-out request for a previous date.' });
         }
 
+        const tomorrowEnd = new Date(todayEnd.getTime() + 24 * 60 * 60 * 1000);
+        let taskReminder = null;
+        try {
+            if (!await hasShiftTask(req.user, employee._id, tomorrowEnd)) {
+                taskReminder = 'You have no tasks scheduled for tomorrow. Please create a task or ask your admin to assign one so you can shift in tomorrow.';
+            }
+        } catch (error) {
+            console.error('Unable to check tomorrow tasks:', error);
+            taskReminder = 'Your shift has ended. We could not check tomorrow’s tasks. Please check My Tasks before your next shift.';
+        }
+
         attendance.checkOutTime = now;
         attendance.notes = notes;
         attendance.checkoutReason = notes;
@@ -209,6 +225,7 @@ exports.checkOut = async (req, res) => {
             return res.json({ 
                 message: 'Previous shift checked out. Marked as Absent penalty due to next-day checkout.',
                 attendance,
+                taskReminder,
                 wasPreviousDay: true 
             });
         }
@@ -230,11 +247,11 @@ exports.checkOut = async (req, res) => {
                     status: attendance.status, markedAbsentDueToLateCheckout: false, isLateCheckout: false
                 }, $unset: { robotriqOpenDay: 1 } }, { returnDocument: 'after' });
             if (!checkedOut) return res.status(409).json({ message: 'Already checked out for this shift.' });
-            return res.json({ message: 'Checked out successfully', attendance: checkedOut, wasPreviousDay: false });
+            return res.json({ message: 'Checked out successfully', attendance: checkedOut, taskReminder, wasPreviousDay: false });
         }
         await attendance.save();
 
-        res.json({ message: 'Checked out successfully', attendance, wasPreviousDay: false });
+        res.json({ message: 'Checked out successfully', attendance, taskReminder, wasPreviousDay: false });
     } catch (error) {
         console.error('Checkout Error:', error);
         res.status(500).json({ message: 'Server Error', error: error.message });

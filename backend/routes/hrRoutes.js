@@ -4,7 +4,7 @@ const { getHRDashboardStats, getHRWorkspace } = require('../controllers/hrDashbo
 const { getEmployees, createEmployee, updateEmployee, deleteEmployee, requireEmployeeManager } = require('../controllers/employeeController');
 const { getTodayStatus, checkIn, checkOut, startBreak, endBreak, getAllAttendance, getMyAttendanceRecords, deleteAttendance, bulkDeleteAttendance } = require('../controllers/attendanceController');
 const { getAllLeaves, updateLeaveStatus, applyLeave, getMyLeaves } = require('../controllers/leaveController');
-const { createTask, getAllTasks, getMyTasks, updateTaskStatus } = require('../controllers/taskController');
+const { createTask, createMyTask, getAllTasks, getMyTasks, updateTaskStatus } = require('../controllers/taskController');
 const { getPayroll, updateEmployeeSalary, getMyPayroll } = require('../controllers/payrollController');
 const { applyPermission, getMyPermissions, getAllPermissions, updatePermissionStatus, deletePermission } = require('../controllers/permissionController');
 const auth = require('../middleware/authMiddleware');
@@ -54,6 +54,7 @@ router.get('/permissions/my-permissions', getMyPermissions); // Employee
 router.post('/tasks', requireAdminForRobotriq, createTask);
 router.get('/tasks', requireAdminForRobotriq, getAllTasks);
 // Task routes (Employee)
+router.post('/tasks/my-tasks', requireStaffForRobotriq, createMyTask);
 router.get('/tasks/my-tasks', requireStaffForRobotriq, getMyTasks);
 router.put('/tasks/:id/status', requireStaffForRobotriq, updateTaskStatus);
 

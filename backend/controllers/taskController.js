@@ -181,3 +181,23 @@ exports.updateTaskStatus = async (req, res) => {
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
 };
+
+// Self-assigned tasks always belong to the authenticated employee.
+exports.createMyTask = async (req, res) => {
+    try {
+        const { title, description = '', dueDate = '' } = req.body;
+        if (typeof title !== 'string' || !title.trim() || title.length > 250 ||
+            typeof description !== 'string' || description.length > 5000 ||
+            typeof dueDate !== 'string' || (dueDate && (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+                !Number.isFinite(Date.parse(dueDate)) || new Date(dueDate).toISOString().slice(0, 10) !== dueDate))) {
+            return res.status(400).json({ message: 'Enter a task title and a valid due date if needed.' });
+        }
+        const employee = await Employee.findOne({ userId: req.user.userId, tenantId: req.user.tenantId });
+        if (!employee) return res.status(404).json({ message: 'Employee profile not found' });
+        const task = await Task.create({ tenantId: req.user.tenantId, employeeId: employee._id,
+            assignedBy: req.user.userId, title: title.trim(), description: description.trim(), dueDate: dueDate || undefined });
+        res.status(201).json({ message: 'Task created and assigned to you', task });
+    } catch (error) {
+        res.status(500).json({ message: 'Unable to create task', error: error.message });
+    }
+};

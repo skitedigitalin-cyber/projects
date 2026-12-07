@@ -203,12 +203,13 @@ export default function EmployeeDashboard() {
         }
         try {
             const report = isRobotriq ? { notes: taskDescription.trim(), attendanceId: attendance?._id } : { notes: taskDescription };
-            await axios.post('http://localhost:5000/api/hr/attendance/check-out', report, {
+            const { data } = await axios.post('http://localhost:5000/api/hr/attendance/check-out', report, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             setIsCheckOutModalOpen(false);
             setTaskDescription('');
             fetchOverview();
+            if (data.taskReminder) alert(data.taskReminder);
         } catch (error) {
             alert(error.response?.data?.message || "Failed to Check Out");
         }
@@ -221,7 +222,7 @@ export default function EmployeeDashboard() {
             return;
         }
         try {
-            await axios.post('http://localhost:5000/api/hr/attendance/check-out', {
+            const { data } = await axios.post('http://localhost:5000/api/hr/attendance/check-out', {
                 notes: previousCheckoutReason,
                 attendanceId: pendingPrevious?._id
             }, {
@@ -230,7 +231,7 @@ export default function EmployeeDashboard() {
             setIsPreviousCheckoutModalOpen(false);
             setPreviousCheckoutReason('');
             await fetchOverview();
-            alert("Previous shift check-out completed. Marked as Absent penalty per company policy. Today's check-in is now unlocked!");
+            alert([data.message, data.taskReminder].filter(Boolean).join("\n\n"));
         } catch (error) {
             alert(error.response?.data?.message || "Failed to complete previous checkout");
         }

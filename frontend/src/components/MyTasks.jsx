@@ -158,6 +158,27 @@ const isProjectChecklistTask = (task) => {
 
 export default function MyTasks({ initialTaskType = 'general' }) {
     const [tasks, setTasks] = useState([]);
+    const [newTask, setNewTask] = useState({ title: '', description: '', dueDate: '' });
+    const [creating, setCreating] = useState(false);
+    const [createError, setCreateError] = useState('');
+    const createMyTask = async (event) => {
+        event.preventDefault();
+        setCreating(true);
+        setCreateError('');
+        try {
+            await axios.post('http://localhost:5000/api/hr/tasks/my-tasks', newTask, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            setNewTask({ title: '', description: '', dueDate: '' });
+            setTaskTypeTab('general');
+            setFilterTab('All');
+            await fetchTasks();
+        } catch (error) {
+            setCreateError(error.response?.data?.message || 'Unable to create task. Please try again.');
+        } finally {
+            setCreating(false);
+        }
+    };
     const [loading, setLoading] = useState(true);
     const [taskTypeTab, setTaskTypeTab] = useState(initialTaskType || 'general'); // 'general' | 'project'
     const [filterTab, setFilterTab] = useState('All'); // 'All', 'Pending', 'Completed'
@@ -410,6 +431,23 @@ export default function MyTasks({ initialTaskType = 'general' }) {
 
     return (
         <div className="space-y-6 max-w-5xl">
+            <form onSubmit={createMyTask} className="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+                <h3 className="font-semibold">Create a task for yourself</h3>
+                <p className="text-sm text-gray-500">You need an unfinished task to start your shift.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="text-sm">Task title
+                        <input required maxLength={250} value={newTask.title} onChange={e => setNewTask({ ...newTask, title: e.target.value })} className="block w-full border rounded-lg p-2" />
+                    </label>
+                    <label className="text-sm">Due date (optional)
+                        <input type="date" value={newTask.dueDate} onChange={e => setNewTask({ ...newTask, dueDate: e.target.value })} className="block w-full border rounded-lg p-2" />
+                    </label>
+                </div>
+                <label className="block text-sm">Description (optional)
+                    <textarea maxLength={5000} value={newTask.description} onChange={e => setNewTask({ ...newTask, description: e.target.value })} className="block w-full border rounded-lg p-2" />
+                </label>
+                {createError && <p role="alert" className="text-sm text-red-600">{createError}</p>}
+                <button disabled={creating || !newTask.title.trim()} className="bg-gray-900 text-white rounded-lg px-4 py-2 disabled:opacity-50">{creating ? 'Creating…' : 'Create task'}</button>
+            </form>
             {/* Primary Task Type Switcher: General Tasks vs Project Tasks */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#e6e6e3]/80 shadow-2xs">
                 <div className="flex items-center space-x-2 bg-[#f0f0ee]/80 p-1.5 rounded-xl text-xs sm:text-sm font-semibold">
