@@ -110,6 +110,7 @@ export default function EmployeeDashboard() {
 
     const [isCheckOutModalOpen, setIsCheckOutModalOpen] = useState(false);
     const [taskDescription, setTaskDescription] = useState('');
+    const [checkoutTaskReminder, setCheckoutTaskReminder] = useState('');
 
     const [isPreviousCheckoutModalOpen, setIsPreviousCheckoutModalOpen] = useState(false);
     const [previousCheckoutReason, setPreviousCheckoutReason] = useState('');
@@ -209,7 +210,7 @@ export default function EmployeeDashboard() {
             setIsCheckOutModalOpen(false);
             setTaskDescription('');
             fetchOverview();
-            if (data.taskReminder) alert(data.taskReminder);
+            setCheckoutTaskReminder(data.taskReminder || '');
         } catch (error) {
             alert(error.response?.data?.message || "Failed to Check Out");
         }
@@ -231,7 +232,8 @@ export default function EmployeeDashboard() {
             setIsPreviousCheckoutModalOpen(false);
             setPreviousCheckoutReason('');
             await fetchOverview();
-            alert([data.message, data.taskReminder].filter(Boolean).join("\n\n"));
+            setCheckoutTaskReminder(data.taskReminder || '');
+            alert(data.message);
         } catch (error) {
             alert(error.response?.data?.message || "Failed to complete previous checkout");
         }
@@ -889,6 +891,20 @@ export default function EmployeeDashboard() {
                             >
                                 Submit Checkout & Unlock Today
                             </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {checkoutTaskReminder && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-[#111111]/40" aria-hidden="true" />
+                    <div role="dialog" aria-modal="true" aria-labelledby="checkout-task-reminder-title" onKeyDown={event => { if (event.key === 'Escape') setCheckoutTaskReminder(''); }} className="employee-dialog relative z-10 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+                        <h3 id="checkout-task-reminder-title" className="text-lg font-semibold">Shift ended — plan your next shift</h3>
+                        <p className="mt-3 text-sm text-gray-700">{checkoutTaskReminder}</p>
+                        <div className="mt-5 flex justify-end gap-3">
+                            <button type="button" autoFocus onClick={() => setCheckoutTaskReminder('')} className="rounded-lg border px-4 py-2 text-sm">Close</button>
+                            <button type="button" onClick={() => { setCheckoutTaskReminder(''); setActiveTab('tasks'); }} className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white">Create a task</button>
                         </div>
                     </div>
                 </div>
