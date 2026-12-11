@@ -120,7 +120,7 @@ const id = '111111111111111111111111';
     assert.equal(report.pages, 2);
     assert.equal(report.leads[0]._id, '8');
     assert.equal(report.leads[0].dates.Callback, '2026-12-01T18:29:59.999Z');
-    assert.equal(report.leads[0].dates.Added, undefined);
+    assert.equal(report.leads[0].dates.Added, '2026-11-29T18:30:00.000Z');
     assert.equal(report.counts.Added, 1);
     assert.equal(report.counts.Called, 9);
     assert.equal(report.counts.Qualified, 0);
@@ -162,4 +162,18 @@ const id = '111111111111111111111111';
     assert.equal(update.$inc.attendCount, 1);
     assert.equal((await change('Pending')).status, 204);
     assert.equal(update.$push, undefined);
+});
+
+ test('later stage activity keeps the original added date without inventing activity', () => {
+    const { reportRow, parseDay, dayMs } = require('../utils/leadHistoryReport');
+    const lead = { createdAt: '2026-12-08T04:30:00Z', pipelineHistory: [
+        { field: 'callStatus', from: 'Lead', to: 'Not Attend', at: '2026-12-09T05:30:00Z' }
+    ] };
+    const from = parseDay('2026-12-09');
+    const row = reportRow(lead, from, from + dayMs);
+    assert.equal(row.dates.Added, lead.createdAt);
+    assert.equal(row.dates['Not attend'], lead.pipelineHistory[0].at);
+    assert.equal(row.dates.Called, undefined);
+    assert.equal(reportRow(lead, from + dayMs, from + 2 * dayMs), null);
+    assert.equal(reportRow({ ...lead, createdAt: undefined }, from, from + dayMs).dates.Added, undefined);
 });

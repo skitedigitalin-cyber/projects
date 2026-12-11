@@ -65,6 +65,9 @@ function reportRow(lead, from, end) {
         if (event.stage && !dates[event.stage]) dates[event.stage] = event.at;
     }
     if (!active) return null;
+    // Creation remains visible even when only a later stage falls in the range.
+    const created = events.find(event => event.field === 'created');
+    if (created) dates.Added = created.at;
     const durations = transitions.map(([start, finish]) => {
         if (!dates[finish]) return null;
         const finishAt = millis(dates[finish]);

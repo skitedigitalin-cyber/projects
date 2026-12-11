@@ -248,7 +248,7 @@ export default function LeadHistory() {
             <div className="history-columns">
                 <section className="history-table-panel">
                     <header>
-                        <div><h2>Stage dates · all leads</h2><p className="history-muted">First recorded time each lead reached a stage in the selected range.</p></div>
+                        <div><h2>Stage dates · all leads</h2><p className="history-muted">Original added date, plus first recorded stage changes in the selected range.</p></div>
                         <form className="history-search" onSubmit={event => { event.preventDefault(); setPage(1); setSearch(query.trim()); }}>
                             <input type="search" aria-label="Find a lead" placeholder="Name, company, phone or lead code"
                                 value={query} maxLength={100} onChange={event => { setQuery(event.target.value); if (!event.target.value) { setPage(1); setSearch(''); } }} />
