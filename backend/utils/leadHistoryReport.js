@@ -64,7 +64,20 @@ function reportRow(lead, from, end) {
         active = true;
         if (event.stage && !dates[event.stage]) dates[event.stage] = event.at;
     }
-    if (!active) return null;
+    // The call log includes repeat saves that do not change the pipeline status.
+    const loggedCallbacks = (lead.callHistory || [])
+        .map(entry => ({ status: entry?.status || entry?.callStatus, at: entry?.date }))
+        .filter(entry => stageFor(entry.status) === 'Callback' && Number.isFinite(millis(entry.at)));
+    const loggedStatuses = new Set(loggedCallbacks.map(entry => entry.status));
+    const callbacks = [
+        ...loggedCallbacks,
+        ...events.filter(event => event.stage === 'Callback' &&
+            (!loggedStatuses.has(event.to) || (event.from === '' && millis(event.at) === millis(lead.createdAt))))
+            .map(event => ({ status: event.to, at: event.at }))
+    ].filter(entry => millis(entry.at) >= from && millis(entry.at) < end)
+        .sort((a, b) => millis(a.at) - millis(b.at));
+    if (!active && !callbacks.length) return null;
+    if (callbacks.length) dates.Callback = callbacks[0].at;
     // Creation remains visible even when only a later stage falls in the range.
     const created = events.find(event => event.field === 'created');
     if (created) dates.Added = created.at;
@@ -74,7 +87,7 @@ function reportRow(lead, from, end) {
         const first = events.find(event => event.stage === start && millis(event.at) <= finishAt);
         return first ? finishAt - millis(first.at) : null;
     });
-    return { dates, durations };
+    return { dates, durations, callbacks };
 }
 
 function channelFor(lead) {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import axios from 'axios';
 import { Search } from 'lucide-react';
@@ -69,6 +69,56 @@ function LeadsChart({ addedDays, range, isMonth }) {
             .map(part => start + Math.round((length - 1) * part) * dayMs))]
             .map(date => <span key={date}>{(isMonth ? dayNumber : shortDate).format(date)}</span>)}</div>
     </section>;
+}
+
+function CallbackDate({ value, callbacks = [] }) {
+    const popup = useRef(null);
+    const popupId = useId();
+
+    function open(trigger) {
+        const panel = popup.current;
+        if (panel.matches(':popover-open')) return;
+        const bounds = trigger.getBoundingClientRect();
+        panel.showPopover();
+        const left = Math.max(8, Math.min(bounds.left, window.innerWidth - panel.offsetWidth - 8));
+        const top = bounds.bottom + panel.offsetHeight <= window.innerHeight - 8
+            ? bounds.bottom : Math.max(8, bounds.top - panel.offsetHeight);
+        panel.style.left = left + 'px';
+        panel.style.top = top + 'px';
+    }
+
+    if (!callbacks.length) return <StageDate value={value} />;
+    return <div onPointerLeave={event => {
+        if (event.pointerType === 'mouse') popup.current.hidePopover();
+    }}
+        onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) popup.current.hidePopover();
+        }}>
+        <button type="button" className="history-callback-trigger" popoverTarget={popupId}
+            onPointerEnter={event => {
+                if (event.pointerType === 'mouse') open(event.currentTarget);
+            }}
+            onClick={event => {
+                event.preventDefault();
+                open(event.currentTarget);
+            }}>
+            <StageDate value={value} />
+            <small>{callbacks.length} {callbacks.length === 1 ? 'callback' : 'callbacks'}</small>
+        </button>
+        <div id={popupId} ref={popup} popover="auto" className="history-callback-popup">
+            <ul aria-label="Recorded callbacks">
+                {callbacks.map(({ status, at }, index) => {
+                    const date = new Date(at);
+                    return <li key={index}>
+                        <strong>{status}</strong>
+                        <time dateTime={date.toISOString()}>
+                            {fullDate.format(date)} · {time.format(date).toUpperCase()}
+                        </time>
+                    </li>;
+                })}
+            </ul>
+        </div>
+    </div>;
 }
 
 function StageDate({ value, rejected }) {
@@ -248,7 +298,7 @@ export default function LeadHistory() {
             <div className="history-columns">
                 <section className="history-table-panel">
                     <header>
-                        <div><h2>Stage dates · all leads</h2><p className="history-muted">Original added date, plus first recorded stage changes in the selected range.</p></div>
+                        <div><h2>Stage dates · all leads</h2><p className="history-muted">Original added date and first stage changes in the selected range. Open the Callback cell to see each recorded callback.</p></div>
                         <form className="history-search" onSubmit={event => { event.preventDefault(); setPage(1); setSearch(query.trim()); }}>
                             <input type="search" aria-label="Find a lead" placeholder="Name, company, phone or lead code"
                                 value={query} maxLength={100} onChange={event => { setQuery(event.target.value); if (!event.target.value) { setPage(1); setSearch(''); } }} />
@@ -265,7 +315,10 @@ export default function LeadHistory() {
                                 <tbody>{data.leads.map(item => <tr key={item._id} data-selected={selected === item._id}>
                                     <th scope="row"><button type="button" aria-pressed={selected === item._id} onClick={() => setSelected(item._id)}>{item.name}</button>
                                         <small>{[item.code, item.service || item.company, item.archived && 'Archived'].filter(Boolean).join(' · ')}</small></th>
-                                    {stages.slice(0, 6).map(stage => <td key={stage}><StageDate value={item.dates[stage]} /></td>)}
+                                    {stages.slice(0, 6).map(stage => <td key={stage}>
+                                        {stage === 'Callback' ? <CallbackDate value={item.dates.Callback} callbacks={item.callbacks} />
+                                            : <StageDate value={item.dates[stage]} />}
+                                    </td>)}
                                     <td>{item.dates.Converted && <div className="history-outcome"><StageDate value={item.dates.Converted} /></div>}
                                         {item.dates.Rejected && <div className="history-outcome rejected"><StageDate value={item.dates.Rejected} rejected /></div>}
                                         {!item.dates.Converted && !item.dates.Rejected && <StageDate />}</td>

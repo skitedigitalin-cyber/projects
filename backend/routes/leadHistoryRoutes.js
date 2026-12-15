@@ -81,7 +81,7 @@ router.get('/', async (req, res) => {
                 csv.push([summary.code, summary.name, summary.company, channel, service,
                     ...stages.map(stage => dates[stage] && csvDate.format(new Date(dates[stage])))].map(csvCell).join(','));
             } else {
-                if (total >= (page - 1) * limit && leads.length < limit) leads.push(summary);
+                if (total >= (page - 1) * limit && leads.length < limit) leads.push({ ...summary, callbacks: row.callbacks });
                 for (const stage of stages) if (dates[stage] && +new Date(dates[stage]) >= from && +new Date(dates[stage]) < end) counts[stage]++;
                 if (dates.Added && +new Date(dates.Added) >= from && +new Date(dates.Added) < end) {
                     const day = indiaDay.format(new Date(dates.Added));
