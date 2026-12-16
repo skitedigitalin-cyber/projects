@@ -135,7 +135,7 @@ function LeadTimeline({ lead, row, kind }) {
     const closed = events.findLast(event => event.stage === 'Converted' || event.stage === 'Rejected');
     const elapsed = (closed ? Date.parse(closed.at) : openedAt) - Date.parse(lead.createdAt);
     const pipeline = new URLSearchParams({ lead: lead._id });
-    if (['Meta Leads', 'Cold Leads'].includes(row.channel)) {
+    if (['Meta Leads', 'Cold Leads', 'Growth Leads'].includes(row.channel)) {
         pipeline.set('channel', row.channel);
         pipeline.set('service', 'All');
     }

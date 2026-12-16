@@ -1016,6 +1016,24 @@ export default function LeadDetailsModal({ lead, pipelineTab, draftCallStatus, p
                             </dl>}
                         </section>
 
+                        {lead.growthForm && <section>
+                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Growth form</h4>
+                            <dl className="divide-y divide-gray-100 text-sm">
+                                {[
+                                    ['Role', lead.growthForm.role],
+                                    ['Years in business', lead.growthForm.years],
+                                    ['Monthly revenue', lead.growthForm.revenue],
+                                    ['Monthly marketing budget', lead.growthForm.budget],
+                                    ['Services', lead.growthForm.services?.join(', ')],
+                                    ['Website type', lead.growthForm.websiteType],
+                                    ['Biggest goal', lead.growthForm.goal],
+                                ].map(([label, value]) => <div key={label} className="py-2">
+                                    <dt className="text-gray-500">{label}</dt>
+                                    <dd className="whitespace-pre-wrap break-words">{value || '—'}</dd>
+                                </div>)}
+                            </dl>
+                        </section>}
+
                         <div>
                             <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Lead Info</h4>
                             <div className="space-y-3 text-[14px]">

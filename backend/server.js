@@ -10,6 +10,7 @@ const path = require('path');
 
 // Middleware
 app.use(cors());
+app.post('/api/public/growth', express.json({ limit: '16kb' }), require('./controllers/growthLead'));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

@@ -19,9 +19,13 @@ const leadSchema = new mongoose.Schema({
     email: String,
     location: String,
     industry: String,
+    growthForm: {
+        role: String, years: String, revenue: String, budget: String,
+        goal: String, websiteType: String, services: { type: [String], default: undefined }
+    },
     leadSource: {
         type: String,
-        enum: ['Cold Leads', 'Meta Leads', 'Cold', 'Meta', 'Meta Ads', 'Google', 'Website', 'WhatsApp', 'Referral', 'Cold Call', 'Instagram', 'LinkedIn', 'Other'],
+        enum: ['Cold Leads', 'Meta Leads', 'Growth Leads', 'Cold', 'Meta', 'Meta Ads', 'Google', 'Website', 'WhatsApp', 'Referral', 'Cold Call', 'Instagram', 'LinkedIn', 'Other'],
         default: 'Other'
     },
     productServiceInterested: String,

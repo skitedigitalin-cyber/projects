@@ -24,6 +24,7 @@ import SalesDateRange from '../components/SalesDateRange';
 import { indiaDay } from '../utils/salesDates';
 
 const LEAD_SOURCES = ['Meta Leads', 'Cold Leads'];
+const SKITE_SOURCES = [...LEAD_SOURCES, 'Growth Leads'];
 
 const MASTER_SERVICES = [
     'Web Development',
@@ -34,6 +35,7 @@ const MASTER_SERVICES = [
 ];
 
 const SOURCE_CONFIG = {
+    'Growth Leads': { icon: <Globe size={24} /> },
     'Cold Leads': { icon: <PhoneOutgoing size={24} />, color: 'bg-amber-500', lightBg: 'bg-amber-50', textColor: 'text-amber-600', borderColor: 'border-amber-200' },
     'Meta Leads': { icon: <Megaphone size={24} />,     color: 'bg-[#ff6a3d]',  lightBg: 'bg-[#f0f0ee]',  textColor: 'text-[#3f3f3f]',  borderColor: 'border-[#e6e6e3]' },
     // Fallback aliases
@@ -181,7 +183,8 @@ export default function Sales() {
     const setActiveTab = view => setParams(view === 'leads' ? {} : { view });
     const [leads, setLeads] = useState([]);
     const [leadStatus, setLeadStatus] = useState('loading');
-    const selectedSource = LEAD_SOURCES.includes(params.get('channel')) ? params.get('channel') : null;
+    const sources = workspaceBrand === 'skite' ? SKITE_SOURCES : LEAD_SOURCES;
+    const selectedSource = sources.includes(params.get('channel')) ? params.get('channel') : null;
     const selectedService = selectedSource ? params.get('service') : null;
     const channelList = selectedSource ? params.get('list') : null;
     const openChannel = channel => setParams(channel ? { channel } : {});
@@ -618,16 +621,17 @@ export default function Sales() {
 
             {/* ======== LEAD MANAGEMENT TAB ======== */}
             {activeTab === 'leads' && !selectedSource && (
-                <section className="mx-auto max-w-3xl py-8">
+                <section className={sources === SKITE_SOURCES ? 'mx-auto max-w-5xl py-8' : 'mx-auto max-w-3xl py-8'}>
                     <h2 className="mb-6 text-2xl font-bold">Choose your channel</h2>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {LEAD_SOURCES.map(source => (
+                    <div className={sources === SKITE_SOURCES ? 'grid gap-4 md:grid-cols-3' : 'grid gap-4 sm:grid-cols-2'}>
+                        {sources.map(source => (
                             <button key={source} type="button" onClick={() => openChannel(source)}
                                 className="rounded-2xl border border-[#e6e6e3] bg-white p-6 text-left shadow-sm hover:bg-[#f5f5f3]">
                                 {SOURCE_CONFIG[source].icon}
                                 <span className="mt-4 block text-lg font-bold">{source}</span>
                                 <span className="mt-1 block text-sm text-slate-500">
-                                    {source === 'Meta Leads' ? 'Inbound ads' : 'Calling and manual lists'}
+                                    {source === 'Growth Leads' ? 'Website form enquiries' :
+                                        source === 'Meta Leads' ? 'Inbound ads' : 'Calling and manual lists'}
                                 </span>
                                 <span className="mt-4 flex items-center gap-1 text-sm font-semibold">Open pipeline <ChevronRight size={15} /></span>
                             </button>

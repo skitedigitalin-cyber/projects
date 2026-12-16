@@ -221,7 +221,7 @@ export default function LeadForm() {
                                         {optionsFor(LEAD_STATUSES, formData.leadStatus).map(value => <option key={value}>{value}</option>)}
                                     </select></label>
                                     <label>Source<select name="leadSource" value={formData.leadSource} onChange={handleInputChange}>
-                                        {optionsFor(LEAD_SOURCES, formData.leadSource).map(value => <option key={value}>{value}</option>)}
+                                        {optionsFor(getWorkspaceBrand(user) === 'skite' ? [...LEAD_SOURCES, 'Growth Leads'] : LEAD_SOURCES, formData.leadSource).map(value => <option key={value}>{value}</option>)}
                                     </select></label>
                                     <label>Deal value (₹)<input type="number" name="leadValue" value={formData.leadValue} onChange={handleInputChange} placeholder="0" /></label>
                                     {canAssign && <label>Owner<select value={owner} onChange={event => setOwner(event.target.value)}>
