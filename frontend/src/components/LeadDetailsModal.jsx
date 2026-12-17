@@ -1024,7 +1024,8 @@ export default function LeadDetailsModal({ lead, pipelineTab, draftCallStatus, p
                                     ['Years in business', lead.growthForm.years],
                                     ['Monthly revenue', lead.growthForm.revenue],
                                     ['Monthly marketing budget', lead.growthForm.budget],
-                                    ['Services', lead.growthForm.services?.join(', ')],
+                                    ['Business challenges', lead.growthForm.challenges],
+                                    ...(lead.growthForm.services?.length ? [['Services', lead.growthForm.services.join(', ')]] : []),
                                     ['Website type', lead.growthForm.websiteType],
                                     ['Biggest goal', lead.growthForm.goal],
                                 ].map(([label, value]) => <div key={label} className="py-2">

@@ -21,14 +21,15 @@ function followUpDate(lead) {
     return [callback, next].filter(Number.isFinite).sort((a, b) => a - b)[0];
 }
 
-function exportLeads(leads) {
+function exportLeads(leads, growthView) {
     const safeCell = value => {
         const text = String(value ?? '');
         const escaped = /^[\s]*[=+\-@\t\r\n]/.test(text) ? "'" + text : text;
         return '"' + escaped.replaceAll('"', '""') + '"';
     };
-    const rows = [['Company', 'Contact', 'Phone', 'Temperature', 'Stage', 'Owner', 'Value'], ...leads.map(lead => [
+    const rows = [['Company', 'Contact', 'Phone', 'Temperature', 'Stage', 'Owner', 'Value', ...(growthView ? ['Business challenges'] : [])], ...leads.map(lead => [
         lead.companyName, lead.customerName, lead.mobileNumber, lead.leadTemperature, lead.leadStatus, ownerName(lead), lead.leadValue,
+        ...(growthView ? [lead.growthForm?.challenges] : []),
     ])];
     const url = URL.createObjectURL(new Blob(['\uFEFF', rows.map(row => row.map(safeCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
@@ -38,7 +39,7 @@ function exportLeads(leads) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function SalesLeadList({ leads, loading, failed, onView, onBrowseSources }) {
+export default function SalesLeadList({ leads, loading, failed, onView, onBrowseSources, growthView = false }) {
     const [stage, setStage] = useState('All');
     const [term, setTerm] = useState('');
     const [owner, setOwner] = useState('');
@@ -67,13 +68,13 @@ export default function SalesLeadList({ leads, loading, failed, onView, onBrowse
                 <header>
                     <h2 id="sales-list-heading">{stage === 'All' ? 'All leads' : stage}</h2>
                     <div className="sales-list-tools">
-                        <label><Search size={14} aria-hidden="true" /><input type="search" aria-label="Search leads" placeholder="Search company, phone…" value={term} onChange={event => { setTerm(event.target.value); setPage(1); }} /></label>
+                        {!growthView && <label><Search size={14} aria-hidden="true" /><input type="search" aria-label="Search leads" placeholder="Search company, phone…" value={term} onChange={event => { setTerm(event.target.value); setPage(1); }} /></label>}
                         <select aria-label="Filter by owner" value={owner} onChange={event => { setOwner(event.target.value); setPage(1); }}>
                             <option value="">Owner</option>
                             {owners.map(name => <option key={name}>{name}</option>)}
                         </select>
-                        <button type="button" onClick={() => exportLeads(items)} disabled={!items.length}>Export</button>
-                        <button type="button" onClick={onBrowseSources}>By source</button>
+                        <button type="button" onClick={() => exportLeads(items, growthView)} disabled={!items.length}>Export</button>
+                        {onBrowseSources && <button type="button" onClick={onBrowseSources}>By source</button>}
                     </div>
                 </header>
                 {items.length ? (
@@ -87,7 +88,10 @@ export default function SalesLeadList({ leads, loading, failed, onView, onBrowse
                                     return (
                                         <tr key={lead._id}>
                                             <td><button type="button" onClick={() => onView(lead)}>{lead.companyName || lead.customerName}</button>
-                                                <small>{[lead.companyName && lead.customerName, lead.mobileNumber].filter(Boolean).join(' · ')}</small></td>
+                                                <small>{[lead.companyName && lead.customerName, lead.mobileNumber].filter(Boolean).join(' · ')}</small>
+                                                {growthView && lead.growthForm?.challenges && <small title={lead.growthForm.challenges}
+                                                    className="max-w-xs truncate">{lead.growthForm.challenges}</small>}
+                                            </td>
                                             <td><span className="sales-temp" data-temp={lead.leadTemperature}>{lead.leadTemperature || '—'}</span></td>
                                             <td>{lead.leadStatus || 'New'}</td>
                                             <td className={overdue ? 'sales-overdue' : undefined}>{overdue ? 'Overdue' : date ? dates.format(date) : '—'}</td>

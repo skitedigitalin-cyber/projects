@@ -21,7 +21,7 @@ const leadSchema = new mongoose.Schema({
     industry: String,
     growthForm: {
         role: String, years: String, revenue: String, budget: String,
-        goal: String, websiteType: String, services: { type: [String], default: undefined }
+        challenges: String, goal: String, websiteType: String, services: { type: [String], default: undefined }
     },
     leadSource: {
         type: String,

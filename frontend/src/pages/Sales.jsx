@@ -185,9 +185,22 @@ export default function Sales() {
     const [leadStatus, setLeadStatus] = useState('loading');
     const sources = workspaceBrand === 'skite' ? SKITE_SOURCES : LEAD_SOURCES;
     const selectedSource = sources.includes(params.get('channel')) ? params.get('channel') : null;
-    const selectedService = selectedSource ? params.get('service') : null;
-    const channelList = selectedSource ? params.get('list') : null;
-    const openChannel = channel => setParams(channel ? { channel } : {});
+    const isGrowth = selectedSource === 'Growth Leads';
+    const growthTable = isGrowth && params.get('list') === 'all';
+    const selectedService = isGrowth ? 'All' : selectedSource ? params.get('service') : null;
+    const channelList = selectedSource && !isGrowth ? params.get('list') : null;
+    const openChannel = channel => {
+        setPipelineTab('Leads');
+        setSearchTerm('');
+        setParams(channel ? { channel } : {});
+    };
+    const switchGrowthView = table => {
+        const next = new URLSearchParams(params);
+        next.delete('service');
+        if (table) next.set('list', 'all');
+        else next.delete('list');
+        setParams(next);
+    };
     const setSelectedService = service => {
         setPipelineTab('Leads');
         setSearchTerm('');
@@ -408,7 +421,7 @@ export default function Sales() {
 
     // Available services for the currently selected source
     const availableServices = useMemo(() => {
-        if (!selectedSource) return [];
+        if (!selectedSource || isGrowth) return [];
         const sourceLeads = getLeadsBySource(selectedSource);
         
         const map = {};
@@ -498,7 +511,7 @@ export default function Sales() {
             if (bIdx !== -1) return 1;
             return a.name.localeCompare(b.name);
         });
-    }, [getLeadsBySource, selectedSource, isRobotriq]);
+    }, [getLeadsBySource, selectedSource, isRobotriq, isGrowth]);
 
     const channelLeads = selectedSource ? getLeadsBySource(selectedSource) : [];
     const totalSourceLeadsCount = channelLeads.length;
@@ -518,6 +531,8 @@ export default function Sales() {
             const matchesSearch = !searchTerm || (
                 (l.customerName || '').toLowerCase().includes(term) ||
                 (l.companyName || '').toLowerCase().includes(term) ||
+                (l.email || '').toLowerCase().includes(term) ||
+                (l.growthForm?.challenges || '').toLowerCase().includes(term) ||
                 (l.mobileNumber || '').includes(term) ||
                 (l.leadId || '').toLowerCase().includes(term) ||
                 (l.location || '').toLowerCase().includes(term) ||
@@ -809,21 +824,30 @@ export default function Sales() {
                 <div className="sales-pipeline">
                     <header className="pipeline-heading">
                         <div className="pipeline-identity">
-                            <button type="button" className="pipeline-back" aria-label={`Back to ${selectedSource}`}
-                                onClick={() => setSelectedService(null)}>←</button>
+                            <button type="button" className="pipeline-back" aria-label={isGrowth ? 'Back to channels' : `Back to ${selectedSource}`}
+                                onClick={() => isGrowth ? openChannel(null) : setSelectedService(null)}>←</button>
                             <div>
                                 <nav className="pipeline-crumbs" aria-label="Breadcrumb">
                                     <button type="button" onClick={() => openChannel(null)}>Lead management</button>
                                     <span aria-hidden="true">/</span>
+                                    {isGrowth ? <span aria-current="page">{selectedSource}</span> : <>
                                     <button type="button" onClick={() => setSelectedService(null)}>{selectedSource}</button>
                                     <span aria-hidden="true">/</span>
                                     <span aria-current="page">{selectedService === 'All' ? 'All pipelines' : selectedService}</span>
+                                    </>}
                                 </nav>
-                                <h1>{selectedService === 'All' ? `All ${selectedSource}` : selectedService}
+                                <h1>{isGrowth ? selectedSource : selectedService === 'All' ? `All ${selectedSource}` : selectedService}
                                     <span> · {filteredSourceLeads.length} {filteredSourceLeads.length === 1 ? 'lead' : 'leads'}</span></h1>
                             </div>
                         </div>
                         <div className="pipeline-actions">
+                            {isGrowth && <div role="group" aria-label="Growth lead view" className="flex rounded-full bg-white p-1">
+                                {['Pipeline', 'Table'].map(view => (
+                                    <button key={view} type="button" aria-pressed={growthTable === (view === 'Table')}
+                                        className={growthTable === (view === 'Table') ? 'sales-primary' : ''}
+                                        onClick={() => switchGrowthView(view === 'Table')}>{view}</button>
+                                ))}
+                            </div>}
                             <button type="button" onClick={() => setDashboardMode('mql')}>MQL dashboard <b>{mqlLeadsCount}</b></button>
                             <button type="button" onClick={() => setDashboardMode('sql')}>SQL dashboard <b>{sqlLeadsCount}</b></button>
                             <input type="search" aria-label="Search leads" placeholder="Search leads…" value={searchTerm}
@@ -833,6 +857,10 @@ export default function Sales() {
                     </header>
                     <SalesDateRange key={from + '/' + to} range={{ from, to }} label="Lead creation date (IST)"
                         onApply={updateCreationRange} onClear={() => updateCreationRange({ from: '', to: '' })} />
+                    {growthTable ? (
+                        <SalesLeadList leads={filteredSourceLeads} loading={leadStatus === 'loading'}
+                            failed={leadStatus === 'error'} onView={openViewModal} growthView />
+                    ) : <>
                     {leadStatus === 'loading' && <p className="pipeline-status" role="status">Loading leads…</p>}
                     {leadStatus === 'error' && <p className="pipeline-status" role="alert">Could not load leads. <button onClick={fetchLeads}>Retry</button></p>}
 
@@ -977,7 +1005,8 @@ export default function Sales() {
                                         <div className="pipeline-company">
                                             {(lead.companyName || lead.industry) && <p>{lead.companyName || lead.industry}</p>}
                                             {lead.location && <p>{lead.location}</p>}
-                                            {selectedService === 'All' && (lead.serviceType || lead.productServiceInterested) && <p>{isRobotriq ? getLeadLevel(lead) : lead.serviceType || lead.productServiceInterested}</p>}
+                                            {isGrowth && lead.growthForm?.challenges && <p className="line-clamp-2">{lead.growthForm.challenges}</p>}
+                                            {!isGrowth && selectedService === 'All' && (lead.serviceType || lead.productServiceInterested) && <p>{isRobotriq ? getLeadLevel(lead) : lead.serviceType || lead.productServiceInterested}</p>}
                                         </div>
                                         {alert && <div className="pipeline-reminder" data-due={isOverdue}>
                                             <strong>{isOverdue ? 'Follow-up due' : 'Reminder'}</strong><time dateTime={alert.date.toISOString()}>{alert.text}</time>
@@ -1148,6 +1177,7 @@ export default function Sales() {
                             })()}
                         </div>
                     </div>
+                    </>}
                 </div>
             ) : null}
 

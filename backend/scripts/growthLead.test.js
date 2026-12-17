@@ -52,6 +52,16 @@ test('Growth intake validates, scopes and deduplicates public submissions', asyn
     assert.deepEqual(lead.growthForm, { role: form.role, years: form.years, revenue: form.revenue,
         budget: form.budget, goal: form.goal, websiteType: 'Static', services: form.services });
     assert.equal(await post({ services: [] }), 201);
+    const current = { services: undefined, challenges: '  Too few repeat orders  ' };
+    assert.equal(await post(current), 201);
+    assert.equal(await post(current), 200);
+    const latest = [...saved.values()].at(-1);
+    assert.equal(latest.growthForm.challenges, 'Too few repeat orders');
+    assert.equal(latest.growthForm.goal, form.goal);
+    assert.equal(latest.growthForm.services, undefined);
+    assert.equal(latest.serviceType, undefined);
+    assert.equal(await post({ challenges: {} }), 400);
+    assert.equal(await post({ challenges: 'x'.repeat(3001) }), 400);
     tenant.isActive = false;
     assert.equal(await post(), 503);
     tenant.isActive = true;
