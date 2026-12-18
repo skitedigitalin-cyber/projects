@@ -93,6 +93,9 @@ export default function Layout({ children, noPadding = false, workspace = false,
         });
     }
 
+    const teamIndex = navItems.findIndex(item => item.id === 'projects');
+    if (teamIndex >= 0) navItems.splice(teamIndex + 1, 0, { id: 'research', name: 'Research', path: '/research', icon: <Search size={20} /> });
+
     if (workspace) {
         const navLabels = { sales: 'Sales', hr: 'HR', projects: 'Team' };
         const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();

@@ -1,0 +1,591 @@
+.research {
+  font-size: clamp(12px, 0.94vw, 17px);
+  --paper: #f5f5f3;
+  --ink: #111;
+  --muted: #686868;
+  --accent: #ff6938;
+}
+.research .skite-workspace {
+  background: var(--paper);
+  font: inherit;
+  font-family: "Skite Dashboard Geist", sans-serif;
+  color: #111;
+}
+.research .skite-workspace-main,
+.research .skite-workspace-header {
+  max-width: none;
+  width: 94.5%;
+  margin: auto;
+  padding: 0;
+}
+.research .skite-workspace-header {
+  height: 6.2em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.research .skite-workspace-tools > details:first-child,
+.research .skite-history-link {
+  display: none;
+}
+.research .skite-workspace-nav a {
+  font-size: 1em;
+  padding: 0.63em 1em;
+}
+.research .skite-workspace-avatar {
+  width: 3.2em;
+  height: 3.2em;
+}
+.study {
+  padding: 1.1em 0 4em;
+  line-height: 1.35;
+}
+.study button,
+.study .pill,
+.study select {
+  border-radius: 99px;
+  background: var(--paper);
+  font-size: 1em;
+  padding: 0.9em 1.35em;
+  font-weight: 500;
+  cursor: pointer;
+}
+.study button:hover,
+.study .pill:hover {
+  box-shadow: inset 0 0 0 1px #999;
+}
+.study .active {
+  background: #111;
+  color: white;
+}
+.study .orange {
+  background: var(--accent);
+  color: black;
+}
+.study code {
+  font:
+    0.85em "Skite Dashboard Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.study small,
+.study .history {
+  font-size: 0.91em;
+  color: var(--muted);
+  display: block;
+  font-weight: 400;
+}
+.study .history {
+  padding: 0;
+  text-align: left;
+}
+.study .heading,
+.study .overview,
+.study .columns,
+.study .brands,
+.study .summary,
+.study .summary > button,
+.study aside button,
+.study .actions,
+.study header > div,
+.study .overview > div > div,
+.study .source,
+.study .price {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.study .heading {
+  align-items: end;
+  margin-bottom: 1.45em;
+  flex-wrap: wrap;
+}
+.study .heading > div {
+  margin-right: auto;
+}
+.study h1 {
+  font-size: 3.5em;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0.1em 0;
+}
+.study h1 span,
+.study .brands span {
+  color: #909090;
+}
+.study .heading select,
+.study .heading button:not(.active, .history) {
+  background-color: white;
+}
+.study .heading select {
+  width: 12.4em;
+  border: 0;
+}
+.study .overview,
+.study .columns {
+  gap: 1.2em;
+  margin-bottom: 1.5em;
+  align-items: stretch;
+}
+.study .overview > div,
+.study aside > div,
+.study section,
+.study header,
+.study .shade form {
+  background-color: white;
+  border-radius: 2em;
+  padding: 1.75em;
+  min-width: 0;
+}
+.study .overview .progress {
+  background: #111;
+  color: #ccc;
+  flex: 0 0 30%;
+  padding: 1.6em 1.8em;
+}
+.study .overview > div:last-child,
+.study article,
+.study .summary > button,
+.study aside button span {
+  flex: 1;
+  min-width: 0;
+}
+.study .overview > div > div:first-child,
+.study header > div {
+  justify-content: space-between;
+}
+.study .progress code,
+.study .active code {
+  color: #bbb;
+}
+.study .progress b {
+  font-size: 3.5em;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  color: white;
+  line-height: 1.6;
+}
+.study meter {
+  display: none;
+}
+.study .track {
+  height: 0.58em;
+  background: #333;
+  border-radius: 1em;
+  overflow: hidden;
+}
+.study .track i {
+  height: 100%;
+  background: var(--accent);
+  display: block;
+}
+.study .progress .track {
+  gap: 2px;
+}
+.study .progress .track i + i {
+  background: #999;
+  flex: 0 0 auto;
+}
+.study .brands {
+  margin-top: 1em;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.study .brands button {
+  padding: 0.85em 1.2em;
+}
+.study .brands button:last-child,
+.study .pill {
+  border: 1px solid #ddd;
+  background: white;
+}
+.study aside {
+  flex: 0 0 22%;
+  min-width: 0;
+}
+.study aside > div {
+  padding: 0.8em;
+}
+.study aside button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-radius: 1em;
+  gap: 1.2em;
+  padding: 0.85em 1.35em;
+  font-size: 0.94em;
+  line-height: 1.2;
+  min-height: 4.65em;
+}
+.study aside button code:last-child {
+  margin-left: auto;
+}
+.study aside .track {
+  background: #eee;
+  height: 0.28em;
+  margin-top: 0.45em;
+}
+.study aside .track i {
+  background: #111;
+}
+.study aside .active .track {
+  background: #333;
+}
+.study aside .active .track i {
+  background: var(--accent);
+}
+.study aside section {
+  margin-top: 1.2em;
+  padding: 1.6em;
+}
+.study aside section button {
+  padding: 0.75em 0;
+  border-top: 1px solid #eee;
+  border-radius: 0;
+  font-weight: 400;
+  font-size: 0.9em;
+}
+.study aside section button:first-child {
+  margin-top: 1em;
+}
+.study aside section small {
+  margin-left: auto;
+  white-space: nowrap;
+  border-radius: 2em;
+  background: #eee;
+  padding: 0.45em 0.7em;
+}
+.study aside section .orange {
+  background: var(--accent);
+}
+.study aside section .active {
+  background: #111;
+}
+.study header {
+  padding: 1.6em 1.75em;
+  margin-bottom: 1em;
+}
+.study h2 {
+  font-size: 2em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin-top: 0.14em;
+}
+.study header small {
+  white-space: nowrap;
+  font-size: 1em;
+}
+.study article section {
+  border-radius: 1.8em;
+  padding: 1.2em 1.5em;
+  margin-bottom: 0.85em;
+}
+.study .expanded {
+  outline: 1.5px solid #111;
+}
+.study .summary > button {
+  text-align: left;
+  background: transparent;
+  padding: 0;
+  border-radius: 0.6em;
+  gap: 1em;
+  font-size: 1.06em;
+  overflow-wrap: anywhere;
+}
+.study .summary b {
+  display: grid;
+  place-items: center;
+  border-radius: 0.72em;
+  background: var(--paper);
+  flex: 0 0 2.25em;
+  height: 2.25em;
+  font-weight: 500;
+}
+.study .summary b.orange {
+  background: var(--accent);
+}
+.study .summary small {
+  margin-top: 0.3em;
+  font-size: 0.87em;
+}
+.study .switch {
+  display: inline-flex;
+  border-radius: 3em;
+  background: var(--paper);
+  padding: 0.2em;
+}
+.study .switch button {
+  font-size: 0.89em;
+  padding: 0.55em 1.1em;
+}
+.study form fieldset {
+  margin: 1.2em 0 0.3em 3.45em;
+  display: grid;
+  gap: 1.2em;
+  min-width: 0;
+}
+.study form :is(input:not([type="checkbox"]), textarea, select),
+.study .price {
+  border: 1px solid #e4e4e4;
+  border-radius: 0.85em;
+  width: 100%;
+  padding: 0.8em 1em;
+  min-width: 0;
+  font: inherit;
+  background-color: white;
+}
+.study form textarea {
+  height: 8em;
+  display: block;
+}
+.study form small {
+  margin-bottom: 0.55em;
+}
+.study .gridrow {
+  display: grid;
+  gap: 0.7em;
+  margin-bottom: 1em;
+}
+.study .gridrow small {
+  margin: 0;
+}
+.study .gridrow button {
+  padding: 0;
+  border-radius: 0.75em;
+}
+.study .price {
+  padding: 0 1em;
+  gap: 0.3em;
+}
+.study form .price input {
+  border: 0;
+  padding: 0;
+}
+.study .source label:first-child {
+  flex: 2;
+}
+.study .source label:last-child {
+  flex: 1;
+}
+.study .actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.study .actions .switch {
+  margin-right: auto;
+}
+.study summary {
+  cursor: pointer;
+  font-size: 0.88em;
+  color: #777;
+}
+.study .shade {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0005;
+  z-index: 100;
+}
+.study .shade form {
+  width: min(90vw, 36em);
+  max-height: 80vh;
+  overflow: auto;
+}
+.study .shade form > * {
+  margin-bottom: 1em;
+}
+@media (max-width: 1000px) {
+  .study .overview,
+  .study .columns {
+    flex-direction: column;
+  }
+  .study aside > div {
+    display: flex;
+    overflow: auto;
+  }
+  .study aside button {
+    flex: 0 0 18em;
+  }
+  .study aside section {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    overflow: auto;
+    white-space: nowrap;
+    padding: 0.7em 1em;
+    margin-top: 0.4em;
+  }
+  .study aside section button {
+    flex-basis: auto;
+    gap: 0.5em;
+    min-height: 0;
+    border: 0;
+  }
+  .study aside section button:first-child {
+    margin-top: 0;
+  }
+  .study .heading h1 {
+    font-size: 2.4em;
+  }
+  .study form fieldset {
+    margin-left: 0;
+  }
+  .study .source {
+    display: grid;
+  }
+  .study .rows {
+    overflow: auto;
+  }
+  .study .gridrow {
+    min-width: calc(var(--cols) * 12em);
+  }
+  .study .gridrow > * {
+    min-width: 6em !important;
+  }
+  .study .gridrow button {
+    min-width: 2.8em !important;
+  }
+  .study .heading {
+    gap: 0.4em;
+  }
+  .study .heading select {
+    width: 9em;
+  }
+  .study .heading button {
+    padding: 0.85em;
+  }
+  .study header > div {
+    display: block;
+  }
+  .study h2 {
+    font-size: 1.6em;
+  }
+  .research .skite-workspace-header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 1em 0;
+  }
+}
+.study .brands {
+  gap: 0.6em;
+  margin-top: 0.8em;
+}
+.study .brands button {
+  padding: 0.8em 1.1em;
+  font-size: 0.96em;
+}
+.study .brands span {
+  margin-left: 0.35em;
+  font-weight: 400;
+}
+.study .overview > div:last-child {
+  padding: 1.55em 1.75em;
+}
+.study .columns {
+  gap: 1.5em;
+}
+.study .expanded {
+  outline: 2px solid #111;
+}
+.study .summary > button:hover {
+  box-shadow: none;
+}
+.study .summary > button {
+  font-weight: 500;
+}
+.study aside button {
+  gap: 1em;
+  padding: 0.82em 1.35em;
+  min-height: 4.55em;
+}
+.study aside section button {
+  min-height: 4.3em;
+}
+.study .gridrow {
+  gap: 0.55em;
+}
+.study .rows > button,
+.study .actions .pill,
+.study .actions > button {
+  padding: 0.65em 1.1em;
+  font-size: 0.94em;
+}
+.study .price input:first-child {
+  flex: 1;
+  width: 4em;
+}
+.study .price input:last-child {
+  flex: 2;
+}
+.study form fieldset {
+  position: relative;
+}
+.study .progress .track i:first-child {
+  flex: 0 0 auto;
+}
+@media (min-width: 1001px) {
+  .study .extra:not([open]),
+  .study .meta:not([open]) {
+    height: 0;
+    position: relative;
+    margin-top: -1.2em;
+  }
+  .study details:not([open]) summary {
+    position: absolute;
+    right: 0;
+    bottom: 0.5em;
+  }
+  .study .meta:not([open]) summary {
+    right: auto;
+    left: 47%;
+    bottom: 0.6em;
+    transform: translateX(-50%);
+  }
+  .study .extra:not([open]) summary {
+    bottom: 0.8em;
+  }
+  .study .source label:first-child {
+    flex: 2.1;
+  }
+  .study .extra:not([open]) + label {
+    margin-top: -1.2em;
+  }
+  .study form fieldset:has(.meta:not([open])) {
+    margin-bottom: -0.9em;
+  }
+  .study form .rows {
+    margin-bottom: -0.4em;
+  }
+  .study .brands button {
+    font-size: 0.98em;
+  }
+  .study h1 {
+    letter-spacing: -0.048em;
+  }
+  .study .gridrow {
+    column-gap: 0.5em;
+  }
+  .study .actions .switch button {
+    padding: 0.53em 1.18em;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1260px) {
+  .study .brands {
+    font-size: 0.82em;
+  }
+  .study .meta:not([open]) summary {
+    font-size: 0.7em;
+  }
+}
+@media (max-width: 1000px) {
+  .study aside section button {
+    min-height: 0;
+  }
+  .study .heading select {
+    width: 100%;
+  }
+}

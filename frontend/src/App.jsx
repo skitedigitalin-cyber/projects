@@ -12,6 +12,7 @@ import Accounts from './pages/Accounts';
 import HR from './pages/HR';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import Projects from './pages/Projects';
+import Research from './pages/Research';
 import TeamManagement from './pages/TeamManagement';
 import CeoDashboard from './pages/CeoDashboard';
 import Settings from './pages/Settings';
@@ -119,6 +120,7 @@ function App() {
             <Route path="/hr/employee/add" element={<ProtectedRoute requiredModule="hr"><EmployeeFormPage /></ProtectedRoute>} />
             <Route path="/hr/employee/edit/:id" element={<ProtectedRoute requiredModule="hr"><EmployeeFormPage /></ProtectedRoute>} />
             <Route path="/hr/assign-task" element={<ProtectedRoute requiredModule="hr"><AssignTaskPage /></ProtectedRoute>} />
+            <Route path="/research" element={<ProtectedRoute requiredModule="projects" workspaceBrand="skite"><Research /></ProtectedRoute>} />
             <Route path="/team-management" element={<ProtectedRoute requiredModule="projects" workspaceBrand="skite"><TeamManagement /></ProtectedRoute>} />
             <Route path="/projects" element={<Navigate to="/team-management" replace />} />
             <Route path="/" element={<LandingPage />} />

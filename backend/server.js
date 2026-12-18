@@ -41,6 +41,7 @@ app.use('/api/ceo', require('./routes/ceoRoutes'));
 app.use('/api/billing', require('./routes/billingRoutes'));
 
 app.use('/api/leads', protect, leadRoutes);
+app.use('/api/research', protect, require('./routes/research'));
 app.use('/api/customers', protect, customerRoutes);
 app.use('/api/vendors', protect, vendorRoutes);
 app.use('/api/invoices', protect, invoiceRoutes);
