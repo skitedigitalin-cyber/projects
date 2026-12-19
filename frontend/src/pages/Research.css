@@ -98,19 +98,39 @@
   gap: 0.8em;
 }
 .study .heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15em auto auto;
   align-items: end;
   margin-bottom: 1.45em;
-  flex-wrap: wrap;
 }
 .study .heading > div {
-  margin-right: auto;
+  container-type: inline-size;
+  margin-right: 1em;
+  overflow-wrap: anywhere;
 }
 .study h1 {
-  font-size: 3.5em;
-  letter-spacing: -0.055em;
+  font-size: clamp(1.85em, 7.4cqi, 3.5em);
+  letter-spacing: -0.048em;
   font-weight: 500;
-  line-height: 1.2;
-  margin: 0.1em 0;
+  line-height: 1.14;
+  margin: 0.16em 0;
+  text-wrap: balance;
+}
+.study h1.long-name {
+  font-size: clamp(1.65em, 4.4cqi, 2.65em);
+}
+.study h1.long-name span {
+  display: block;
+  font-size: 0.65em;
+  letter-spacing: -0.02em;
+}
+.study .heading > button {
+  white-space: nowrap;
+}
+.study .heading select {
+  min-width: 0;
+  text-overflow: ellipsis;
+  padding-right: 2.6em;
 }
 .study h1 span,
 .study .brands span {
@@ -121,7 +141,7 @@
   background-color: white;
 }
 .study .heading select {
-  width: 12.4em;
+  width: 100%;
   border: 0;
 }
 .study .overview,
@@ -201,6 +221,9 @@
 .study .pill {
   border: 1px solid #ddd;
   background: white;
+}
+.study aside > nav {
+  display: none;
 }
 .study aside {
   flex: 0 0 22%;
@@ -403,33 +426,36 @@
   .study .columns {
     flex-direction: column;
   }
-  .study aside > div {
-    display: flex;
-    overflow: auto;
+  .study aside > nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6em;
   }
-  .study aside button {
-    flex: 0 0 18em;
-  }
-  .study aside section {
-    display: flex;
-    gap: 1em;
-    align-items: center;
-    overflow: auto;
-    white-space: nowrap;
-    padding: 0.7em 1em;
-    margin-top: 0.4em;
-  }
-  .study aside section button {
-    flex-basis: auto;
-    gap: 0.5em;
+  .study aside > nav button {
+    background: white;
+    padding: 0.9em 1em;
+    justify-content: space-between;
+    gap: 0.3em;
     min-height: 0;
-    border: 0;
   }
-  .study aside section button:first-child {
-    margin-top: 0;
+  .study aside > nav button::after {
+    content: "+";
+    font-size: 1.2em;
   }
-  .study .heading h1 {
-    font-size: 2.4em;
+  .study aside > nav button[aria-expanded="true"] {
+    background: #111;
+    color: white;
+  }
+  .study aside > nav button[aria-expanded="true"]::after {
+    content: "-";
+  }
+  .study aside:not([data-panel="Phases"]) > div,
+  .study aside:not([data-panel="Deliverables"]) > section {
+    display: none;
+  }
+  .study aside > div,
+  .study aside section {
+    margin-top: 0.65em;
   }
   .study form fieldset {
     margin-left: 0;
@@ -448,15 +474,6 @@
   }
   .study .gridrow button {
     min-width: 2.8em !important;
-  }
-  .study .heading {
-    gap: 0.4em;
-  }
-  .study .heading select {
-    width: 9em;
-  }
-  .study .heading button {
-    padding: 0.85em;
   }
   .study header > div {
     display: block;
@@ -528,37 +545,8 @@
   flex: 0 0 auto;
 }
 @media (min-width: 1001px) {
-  .study .extra:not([open]),
-  .study .meta:not([open]) {
-    height: 0;
-    position: relative;
-    margin-top: -1.2em;
-  }
-  .study details:not([open]) summary {
-    position: absolute;
-    right: 0;
-    bottom: 0.5em;
-  }
-  .study .meta:not([open]) summary {
-    right: auto;
-    left: 47%;
-    bottom: 0.6em;
-    transform: translateX(-50%);
-  }
-  .study .extra:not([open]) summary {
-    bottom: 0.8em;
-  }
   .study .source label:first-child {
     flex: 2.1;
-  }
-  .study .extra:not([open]) + label {
-    margin-top: -1.2em;
-  }
-  .study form fieldset:has(.meta:not([open])) {
-    margin-bottom: -0.9em;
-  }
-  .study form .rows {
-    margin-bottom: -0.4em;
   }
   .study .brands button {
     font-size: 0.98em;
@@ -573,19 +561,172 @@
     padding: 0.53em 1.18em;
   }
 }
-@media (min-width: 1001px) and (max-width: 1260px) {
-  .study .brands {
-    font-size: 0.82em;
+
+.study .brands button:not(:last-child) {
+  display: flex;
+  align-items: center;
+  max-width: min(100%, 32em);
+  gap: 0.35em;
+  text-align: left;
+}
+.study .brands strong,
+.study .summary small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: inherit;
+}
+.study .summary small {
+  font-weight: 400;
+}
+.study .brands span,
+.study .summary fieldset {
+  flex: none;
+}
+.study .summary > button > div,
+.study .source label,
+.study form fieldset > * {
+  min-width: 0;
+}
+.study .summary fieldset {
+  min-width: 0;
+}
+.study form fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+.study .attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.study .attachment button {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.study form textarea {
+  resize: vertical;
+  field-sizing: content;
+  height: auto;
+  min-height: 8em;
+  max-height: 24em;
+}
+.study .overview .progress {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.study .progress .track {
+  gap: 0;
+}
+.study .progress b {
+  white-space: nowrap;
+}
+.study .overview > div > div:first-child {
+  flex-wrap: wrap;
+  row-gap: 0.3em;
+}
+.study .history {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .study .heading {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
-  .study .meta:not([open]) summary {
-    font-size: 0.7em;
+  .study .heading > div {
+    grid-column: 1/-1;
+    margin-right: 0;
+  }
+  .study .heading h1 {
+    font-size: clamp(1.65em, 5vw, 2.6em);
+  }
+  .study .heading h1.long-name {
+    font-size: clamp(1.55em, 4vw, 2.25em);
   }
 }
 @media (max-width: 1000px) {
+  .research {
+    font-size: 14px;
+  }
   .study aside section button {
     min-height: 0;
+    padding: 0.85em 0;
+  }
+  .study .heading .history {
+    padding: 0;
+  }
+  .study .source {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study .columns,
+  .study .overview {
+    gap: 0.85em;
+  }
+}
+@media (max-width: 600px) {
+  .study .heading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65em;
   }
   .study .heading select {
+    grid-column: 1/-1;
+  }
+  .study .heading > button {
+    padding: 0.85em 0.4em;
+  }
+  .study article section,
+  .study header,
+  .study .overview .progress,
+  .study .overview > div:last-child {
+    padding: 1.1em;
+    border-radius: 1.45em;
+  }
+  .study .summary {
+    flex-wrap: wrap;
+    gap: 0.65em;
+  }
+  .study .summary > button {
+    flex-basis: 100%;
+    align-items: flex-start;
+    gap: 0.75em;
+  }
+  .study .summary fieldset {
+    margin-left: 3.18em;
+  }
+  .study .summary small {
+    -webkit-line-clamp: 3;
+  }
+  .study .actions .switch {
     width: 100%;
+    justify-content: space-between;
+  }
+  .study .switch button {
+    padding: 0.75em 0.9em;
+  }
+  .study .brands button:not(:last-child) {
+    border-radius: 1.4em;
+  }
+  .study .heading .history {
+    line-height: 1.55;
+  }
+  .study .progress b {
+    font-size: 2.6em;
+  }
+  .study .progress > div:nth-child(2) {
+    font-size: 0.92em;
+  }
+  .study .attachment .pill,
+  .study .actions > button {
+    padding: 0.85em;
+  }
+  .study form :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: 16px;
   }
 }

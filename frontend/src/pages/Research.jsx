@@ -85,9 +85,9 @@ function Attachment({ url, value, change, label }) {
     }
   }
   return (
-    <span>
+    <span className="attachment">
       {value && (
-        <button type="button" onClick={download}>
+        <button type="button" title={value.name} onClick={download}>
           {value.name}
         </button>
       )}
@@ -280,6 +280,7 @@ export default function Research() {
 }
 function Study({ clients, id, select }) {
   const { user } = useAuth();
+  const [panel, setPanel] = useState("");
   const url = api + "/" + id;
   const [today] = useState(() => new Date());
   const [record, setRecord] = useState(),
@@ -569,7 +570,7 @@ function Study({ clients, id, select }) {
       <div className="heading">
         <div>
           <code>Client research · Competitor analysis</code>
-          <h1>
+          <h1 className={name.length > 32 ? "long-name" : undefined}>
             {name}
             {subtitle && <span> · {subtitle}</span>}
           </h1>
@@ -595,6 +596,7 @@ function Study({ clients, id, select }) {
         </div>
         <select
           aria-label="Client"
+          title={name}
           value={id}
           disabled={busy}
           onChange={(e) => canLeave() && select(e.target.value)}
@@ -647,7 +649,7 @@ function Study({ clients, id, select }) {
                   go(0, i);
                 }}
               >
-                {b.name} <span>{b.type}</span>
+                <strong title={b.name}>{b.name}</strong> <span>{b.type}</span>
               </button>
             ))}
             <button
@@ -660,14 +662,29 @@ function Study({ clients, id, select }) {
         </div>
       </div>
       <div className="columns">
-        <aside>
-          <div>
+        <aside data-panel={panel}>
+          <nav aria-label="Study sections">
+            {["Phases", "Deliverables"].map((label) => (
+              <button
+                key={label}
+                aria-expanded={panel === label}
+                aria-controls={"research-" + label}
+                onClick={() => setPanel(panel === label ? "" : label)}
+              >
+                {label === "Phases"
+                  ? "Phase " + pad(phase + 1) + " of 13"
+                  : label}
+              </button>
+            ))}
+          </nav>
+          <div id="research-Phases">
             {phases.map((p, i) => (
               <button
                 key={p}
                 className={phase === i ? "active" : ""}
                 onClick={() => {
                   if (!canLeave()) return;
+                  setPanel("");
                   setPhase(i);
                   go(0);
                 }}
@@ -688,7 +705,7 @@ function Study({ clients, id, select }) {
               </button>
             ))}
           </div>
-          <section>
+          <section id="research-Deliverables">
             Final deliverables
             {outputs.map((o, i) => (
               <button key={o} disabled={past} onClick={() => show(i + 1)}>
