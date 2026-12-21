@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { jsPDF } from "jspdf";
-import { autoTable } from "jspdf-autotable";
 import * as x from "xlsx";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -454,7 +452,7 @@ function Study({ clients, id, select }) {
       ))}
     </span>
   );
-  async function exportStudy(excel) {
+  async function exportStudy(format) {
     const rows = [
       [
         "Phase",
@@ -514,7 +512,7 @@ function Study({ clients, id, select }) {
         });
       }),
     );
-    if (excel) {
+    if (format === "xlsx") {
       const book = x.utils.book_new();
       const comparison = [
         ["Checkpoint", "Metric", ...brands.map((b) => b.name)],
@@ -551,18 +549,17 @@ function Study({ clients, id, select }) {
       }
       x.writeFile(book, name + ".xlsx");
     } else {
-      const pdf = new jsPDF("landscape");
-      pdf.text(name + " | Competitor analysis", 12, 14);
-      autoTable(pdf, {
-        startY: 20,
-        head: [rows[0]],
-        body: rows
-          .slice(1)
-          .map((row) => row.map((v) => String(v).replaceAll("₹", "Rs. "))),
-        styles: { fontSize: 7, overflow: "linebreak" },
-        headStyles: { fillColor: [17, 17, 17] },
-      });
-      pdf.save(name + ".pdf");
+      setBusy(true);
+      try {
+        const { downloadReport } = await import("../utils/researchReport");
+        await downloadReport(format, name, brands, Math.round(percent), rows.slice(1));
+        show("");
+      } catch (err) {
+        console.error(err);
+        window.alert("Could not download the report. Please try again.");
+      } finally {
+        setBusy(false);
+      }
     }
   }
   return (
@@ -607,8 +604,8 @@ function Study({ clients, id, select }) {
             </option>
           ))}
         </select>
-        <button onClick={() => exportStudy(true)}>Export Excel</button>
-        <button className="active" onClick={() => exportStudy(false)}>
+        <button onClick={() => exportStudy("xlsx")}>Export Excel</button>
+        <button className="active" disabled={busy} onClick={() => show("Export report")}>
           Export report
         </button>
       </div>
@@ -904,6 +901,7 @@ function Study({ clients, id, select }) {
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.target);
+              if (modal === "Export report") return exportStudy(data.get("format"));
               if (typeof modal === "number")
                 save({
                   ...study,
@@ -935,12 +933,26 @@ function Study({ clients, id, select }) {
             <button
               type="button"
               style={{ float: "right" }}
+              disabled={busy}
               onClick={() => show("")}
             >
               ×
             </button>
             <h2>{typeof modal === "number" ? outputs[modal - 1] : modal}</h2>
-            {modal === "History" ? (
+            {modal === "Export report" ? (
+              <>
+                <p>{name} · {Math.round(percent)}% complete</p>
+                <p>Includes saved findings for all businesses in this study. Unsaved edits are excluded.</p>
+                <select aria-label="Report format" name="format" disabled={busy}>
+                  <option value="pdf">PDF (.pdf)</option>
+                  <option value="pptx">PowerPoint (.pptx)</option>
+                </select>
+                <button className="active" disabled={busy}>
+                  {busy ? "Preparing report…" : "Confirm & download"}
+                </button>
+                <button type="button" disabled={busy} onClick={() => show("")}>Cancel</button>
+              </>
+            ) : modal === "History" ? (
               history.map((h) => (
                 <button
                   key={h.revision}
