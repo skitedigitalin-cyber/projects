@@ -62,6 +62,19 @@ router.get('/', async (req, res) => {
     res.json({ leads, reminders, options: { courses, levels, sources, calls } });
 });
 
+// Export all active leads, including legacy fields omitted from the list projection.
+router.get('/export', async (req, res) => {
+    try {
+        const leads = await TrainingLead.find(active).sort({ createdAt: -1, _id: -1 }).lean();
+        const reminders = await Reminder.find({ tenantId, leadSource: 'legacy', leadId: { $in: leads.map(row => row._id) } })
+            .sort({ date: 1, _id: -1 }).lean();
+        res.set('Cache-Control', 'no-store');
+        res.json({ leads, reminders });
+    } catch (error) {
+        res.status(500).json({ message: 'Could not export training leads. Please try again.' });
+    }
+});
+
 router.post('/', async (req, res) => {
     const values = readValues(req.body || {}, true);
     if (!values || !validCourses(values) || !values.course.split(',').every(course => courses.includes(course.trim()))) {

@@ -3,6 +3,7 @@ import RobotriqPagedTable from './RobotriqPagedTable';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import API_BASE_URL from '../api';
+import { downloadLeadExport } from '../utils/leadExport';
 
 const api = `${API_BASE_URL}/api/robotriq/training-leads`;
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', dateStyle: 'short' });
@@ -91,6 +92,7 @@ function LeadForm({ lead, options, managers, busy, save, close }) {
 
 export default function RobotriqTrainingLeads({ admin = false }) {
     const [data, setData] = useState(null);
+    const [exporting, setExporting] = useState(false);
     const [revision, setRevision] = useState(0);
     const [source, setSource] = useState('');
     const [filter, setFilter] = useState({ search: '', date: '', level: '', status: '' });
@@ -125,6 +127,24 @@ export default function RobotriqTrainingLeads({ admin = false }) {
         }
     }
 
+    async function exportLeads(format) {
+        setExporting(true);
+        setNotice('');
+        try {
+            const { data: result } = await axios.get(api + '/export');
+            if (!result.leads.length) {
+                setNotice('No leads to export.');
+                return;
+            }
+            await downloadLeadExport(format, result.leads, result.reminders);
+            setNotice('Exported ' + result.leads.length + ' leads with all fields and reminders.');
+        } catch {
+            setNotice('Could not export training leads. Please try again.');
+        } finally {
+            setExporting(false);
+        }
+    }
+
     if (!data) return <p role="status">{notice || 'Loading training leads…'}</p>;
     const { leads, reminders, options } = data;
     const related = new Map(leads.map(lead => [lead._id, lead]));
@@ -141,8 +161,14 @@ export default function RobotriqTrainingLeads({ admin = false }) {
     return <section className="grid gap-4 robotriq-panel">
         <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Training Leads Hub</h2>
-            <button className={primary} type="button" onClick={() => setEditing('new')}>Add lead</button>
+            <div className="flex flex-wrap gap-2">
+                <button className={action} type="button" disabled={exporting} onClick={() => exportLeads('csv')}>Export CSV</button>
+                <button className={action} type="button" disabled={exporting} onClick={() => exportLeads('xlsx')}>Export Excel</button>
+                <button className={primary} type="button" onClick={() => setEditing('new')}>Add lead</button>
+            </div>
         </header>
+        <p className="text-sm text-slate-600">Exports include all leads across every source and page, regardless of filters.</p>
+        {exporting && <p role="status">Preparing export…</p>}
         {notice && <p role="status">{notice}</p>}
         {edit && <LeadForm key={editing} lead={edit} options={options} managers={managers} busy={busy}
             close={() => setEditing(null)} save={values => {
