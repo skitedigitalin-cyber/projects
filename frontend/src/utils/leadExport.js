@@ -1,5 +1,5 @@
 // Keep nested legacy data and history intact as JSON in a single spreadsheet cell.
-export function leadExportRows(leads, reminders) {
+export function leadExportRows(leads, reminders = []) {
     const byLead = new Map();
     for (const reminder of reminders) {
         const key = String(reminder.leadId);
@@ -13,9 +13,9 @@ export function leadExportRows(leads, reminders) {
         JSON.stringify(byLead.get(String(lead._id)) || [])])];
 }
 
-export async function downloadLeadExport(format, leads, reminders) {
+export async function downloadLeadExport(format, leads, reminders = [], name = 'robotriq-all-training-leads') {
     const rows = leadExportRows(leads, reminders);
-    const filename = 'robotriq-all-training-leads-' + new Date().toISOString().slice(0, 10);
+    const filename = name.replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '-' + new Date().toISOString().slice(0, 10);
     if (format === 'xlsx') {
         const XLSX = await import('xlsx');
         const sheet = XLSX.utils.aoa_to_sheet(rows);

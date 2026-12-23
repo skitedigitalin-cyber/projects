@@ -1,3 +1,4 @@
+import LeadExportButtons from './LeadExportButtons';
 import { useRef, useState } from 'react';
 import axios from 'axios';
 import { reminderGroup } from '../utils/salesPipeline';
@@ -122,6 +123,7 @@ export default function SalesChannelOverview({ source, leads, services, defaultS
     return <>
         <p className="mb-4 text-sm text-slate-500">Excel imports go into the {label} pipeline.</p>
         <div className="mb-5 flex flex-wrap gap-2">
+            <LeadExportButtons leads={leads} name={source + '-all-leads'} disabled={busy} />
             <button type="button" className={button} disabled={busy} onClick={download}><Download size={16} /> Download PDF</button>
             <button type="button" className={button} disabled={busy} onClick={() => fileInput.current?.click()}><Upload size={16} /> Import Excel</button>
             <input ref={fileInput} type="file" accept=".xlsx,.xls" hidden onChange={importWorkbook} />

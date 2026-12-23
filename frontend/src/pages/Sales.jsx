@@ -1,3 +1,4 @@
+import LeadExportButtons from '../components/LeadExportButtons';
 import '../components/RobotriqWorkspace.css';
 import { getWorkspaceBrand } from '../utils/workspaceBrand';
 import { getLeadCallbackProgress } from '../utils/callbackProgress';
@@ -514,6 +515,13 @@ export default function Sales() {
     }, [getLeadsBySource, selectedSource, isRobotriq, isGrowth]);
 
     const channelLeads = selectedSource ? getLeadsBySource(selectedSource) : [];
+    // Exports include every stage and page, independently of transient view filters.
+    const exportScopeLeads = channelLeads.filter(lead => {
+        if (!selectedService || selectedService === 'All') return true;
+        const service = isRobotriq ? getLeadLevel(lead)
+            : ((lead.serviceType || lead.productServiceInterested || '').trim() || 'Web Development');
+        return service.toLowerCase() === selectedService.trim().toLowerCase();
+    });
     const totalSourceLeadsCount = channelLeads.length;
     const filteredSourceLeads = channelLeads.filter(l => {
             let matchesService = true;
@@ -852,6 +860,7 @@ export default function Sales() {
                             <button type="button" onClick={() => setDashboardMode('sql')}>SQL dashboard <b>{sqlLeadsCount}</b></button>
                             <input type="search" aria-label="Search leads" placeholder="Search leads…" value={searchTerm}
                                 onChange={event => setSearchTerm(event.target.value)} />
+                            <LeadExportButtons leads={exportScopeLeads} name={selectedSource + '-' + selectedService + '-leads'} disabled={leadStatus !== 'ready'} />
                             <button type="button" className="sales-primary" onClick={() => openAddWithSource(selectedSource, selectedService)}>+ Add lead</button>
                         </div>
                     </header>
